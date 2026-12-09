@@ -14,14 +14,93 @@
 .case-links button[aria-pressed=true]{border-color:#d9b477}.case-count{color:var(--muted);font-variant-numeric:tabular-nums}
 .case-marker{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ffcb78;outline:1px solid #936d38;margin:0 5px 0 1px}
 .case-empty{margin:12px 0;color:var(--muted);font-size:13px}
-</style></head><body><main id="app"><header><div><div class="logo">VITALS<span style="color:var(--green)">+</span></div><div class="sub">survival system / 0.0.3</div></div><div class="chip" id="clock"></div></header><div id="notice" class="notice" role="status" hidden></div><div id="screen"></div><div class="footer" id="saveinfo"></div></main><nav id="nav" aria-label="Разделы"></nav><div id="confirm" class="dialog" hidden><div class="panel"><h2>Начать новую игру?</h2><p class="muted">Текущее сохранение будет заменено.</p><button class="action danger" data-action="reset">Начать заново</button><button class="action secondary" data-action="cancel">Отмена</button></div></div>
+.readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding-top:12px;margin-top:12px;border-top:1px solid var(--line)}
+.readings span,.readings b{display:block}.readings span{color:var(--muted);font-size:12px}.readings b{font-size:17px;font-variant-numeric:tabular-nums}
+.quiet{margin-top:8px}.symptoms{margin:8px 0 0;padding-left:17px;color:var(--amber);font-size:13px}
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:14px}
+.route{display:flex;flex-direction:column;align-items:flex-start;border:1px solid #3c4c43;background:#121b19;padding:13px;border-radius:6px}
+.route-meta,.capacity{font:12px ui-monospace,monospace;color:#c5cfad}.route h2,.encounter h2{margin:5px 0}
+.route p,.encounter p{font-size:13px;color:var(--muted)}.route p{margin-bottom:13px}.route button{margin-top:auto}
+.encounter{border-left:3px solid #e3b875}.encounter .eyebrow{color:var(--amber)}
+.choice{background:#242b24;border:1px solid #52604d;border-radius:6px;padding:10px 12px;text-align:left;width:100%;margin-top:8px}
+.choice b,.choice small,.bin-tabs small{display:block}.choice small,.bin-tabs small,.slot small{color:var(--muted);font-size:11px}
+.bin-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:10px 0}
+.bin-tabs button{min-width:0;background:#141d1b;border:1px solid var(--line);border-radius:5px;padding:8px 3px;font-size:12px;overflow-wrap:anywhere}
+.bin-tabs [aria-pressed=true]{border-color:#9bb693;background:#28392e}
+.loot-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.slot{min-height:84px;min-width:0;display:grid;place-content:center;justify-items:center;gap:1px;text-align:center;padding:5px;border:1px solid #46564b;border-radius:5px;font-size:12px;overflow-wrap:anywhere}
+.slot b{font-size:21px}.unknown{background:repeating-linear-gradient(130deg,#1d2824 0 7px,#202d28 7px 8px);color:#bfcdc1;border-style:dashed}
+.find,.packed{background:#304237;color:#f2f5e8}.find.selected,.pack-focus{border-color:#b6c798}.spent{border-color:#2b3631;background:#151b18;color:#93a096}
+.pack-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,clamp(50px,13vw,74px));gap:3px;margin:10px 0 6px;padding:5px;background:#0d1413;border:1px solid #536050;border-radius:6px;isolation:isolate}
+.cell{min-width:0;min-height:0;border:1px solid #34413b;background:#1a231f;border-radius:3px}.cell:disabled{opacity:1}.cell.fits{background:#2f4536;border:1px dashed #85ac86}
+.packed{z-index:1;align-self:stretch;min-width:0;overflow:hidden;border:1px solid #8b9b75;border-radius:4px;display:grid;align-content:center;justify-items:center;padding:2px;line-height:1.15}
+.packed b{font-size:20px}.packed span{font-size:10px;overflow-wrap:anywhere}.packed.moving{opacity:.42;pointer-events:none}
+.pack-focus{padding:10px;background:#202d24;border-left:2px solid #a1b58a}.pack-tools{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.smallbtn,.bin-tabs button{min-height:38px}.pack-tools .smallbtn{background:#19231e}
+#cache-panel,#pack-panel,#raid-event{scroll-margin:10px}
+.to-cache{display:inline-block;margin-top:10px;color:var(--green);font-size:13px}
+.cell:disabled{pointer-events:none}.cell.drag-ok{background:#66815b;box-shadow:inset 0 0 0 2px #d2e7af}.cell.drag-no{background:#6a4038;box-shadow:inset 0 0 0 2px #e6a693}
+[draggable=true]{cursor:grab}[draggable=true]:active{cursor:grabbing}
+</style></head><body><main id="app"><header><div><div class="logo">VITALS<span style="color:var(--green)">+</span></div><div class="sub">survival system / 0.0.4</div></div><div class="chip" id="clock"></div></header><div id="notice" class="notice" role="status" hidden></div><div id="screen"></div><div class="footer" id="saveinfo"></div></main><nav id="nav" aria-label="Разделы"></nav><div id="confirm" class="dialog" hidden><div class="panel"><h2>Начать новую игру?</h2><p class="muted">Текущее сохранение будет заменено.</p><button class="action danger" data-action="reset">Начать заново</button><button class="action secondary" data-action="cancel">Отмена</button></div></div>
 <script>
 'use strict';
 const tg=window.Telegram?.WebApp; try{tg?.ready();tg?.expand();tg?.setHeaderColor('#0e1415');tg?.setBackgroundColor('#0e1415')}catch(e){}
 const PARTS={head:'Голова',neck:'Шея',chest:'Грудная клетка',abdomen:'Живот',back:'Спина',l_upper:'Левое плечо',r_upper:'Правое плечо',l_fore:'Левое предплечье',r_fore:'Правое предплечье',l_hand:'Левая кисть',r_hand:'Правая кисть',l_thigh:'Левое бедро',r_thigh:'Правое бедро',l_shin:'Левая голень',r_shin:'Правая голень',l_foot:'Левая стопа',r_foot:'Правая стопа'};
-const ITEMS={food:['Паёк','▤'],water:['Вода','◉'],kit:['Набор восстановления','✚'],parts:['Материалы','▧']};
-
-const LOC={store:{name:'Магазин',time:2,risk:.25,loot:{food:[1,3],water:[0,2]},desc:'Провизия и вода'},yard:{name:'Двор',time:1,risk:.15,loot:{parts:[1,3],water:[0,1]},desc:'Материалы и мелкие находки'},warehouse:{name:'Склад',time:3,risk:.4,loot:{kit:[0,2],parts:[1,4],food:[0,2]},desc:'Наборы восстановления и материалы'}};
+// Footprints are measured in backpack cells. Each find is one inventory unit.
+const PACK_W = 4, PACK_H = 3;
+const GEAR = {
+  food:    {name:'Паёк', icon:'🥫', size:[1,2], use:'Еда +35'},
+  water:   {name:'Вода', icon:'💧', size:[1,2], use:'Вода +40'},
+  kit:     {name:'Набор восстановления', icon:'🩹', size:[2,2], use:'Для ухода за травмами и болезнями'},
+  parts:   {name:'Материалы', icon:'⚙️', size:[1,1], use:'Запас убежища'},
+  snack:   {name:'Шоколад', icon:'🍫', size:[1,1], use:'Еда +15 и энергия +8'},
+  thermos: {name:'Термос', icon:'🍵', size:[1,2], use:'Вода +20, согревает на 0,3 °C'},
+  pouch:   {name:'Медицинская сумка', icon:'🧰', size:[3,2], use:'Распаковать в 2 набора'},
+  tape:    {name:'Изолента', icon:'🧵', size:[1,1], use:'Разобрать на 2 материала'},
+  radio:   {name:'Радиоприёмник', icon:'📻', size:[2,1], use:'Разобрать на 4 материала'},
+  toolbox: {name:'Ящик инструментов', icon:'🧰', size:[3,1], use:'Разобрать на 5 материалов'}
+};
+const ITEMS = Object.fromEntries(Object.entries(GEAR).map(([id,g]) => [id, [g.name,g.icon]]));
+const POOLS = {
+  pantry:['food','snack','food','water','thermos'], personal:['snack','tape','water','radio'],
+  tools:['toolbox','parts','tape','parts','radio'], aid:['kit','pouch','kit','water'],
+  cargo:['toolbox','food','pouch','parts','thermos'], signal:['radio','tape','parts','radio']
+};
+// Each location specifies its travel time, exposure, eligible encounters and three caches.
+const LOC = {
+  yard: {name:'Двор',time:1,climate:'wind',desc:'Короткий путь через жилой квартал',events:['rain','echo','bench','crates'], bins:[['Будка сторожа','personal'],['Верстак','tools'],['Сумка у скамейки','pantry']]},
+  store: {name:'Магазин',time:1,climate:'mild',desc:'Провизия в торговом зале',events:['shelf','echo','canteen','cart'], bins:[['Прилавок','pantry'],['Подсобка','cargo'],['Кассовый ящик','personal']]},
+  warehouse: {name:'Склад',time:2,climate:'mild',desc:'Габаритные грузы на стеллажах',events:['crates','shelf','cart','dust'], bins:[['Грузовой палет','cargo'],['Шкаф мастера','tools'],['Аварийный шкаф','aid']]},
+  clinic: {name:'Амбулатория',time:2,climate:'mild',desc:'Медицинские запасы в корпусах',events:['dust','echo','shelf','bench'], bins:[['Перевязочная','aid'],['Сумка дежурного','aid'],['Ординаторская','pantry']]},
+  tower: {name:'Радиовышка',time:2,climate:'cold',desc:'Электроника на продуваемой высоте',events:['rain','signal','crates','echo'], bins:[['Пульт связи','signal'],['Фургон техников','tools'],['Дежурный пост','personal']]},
+  depot: {name:'Трамвайное депо',time:2,climate:'hot',desc:'Инструменты в душном ремонтном цехе',events:['cart','dust','shelf','signal'], bins:[['Смотровая яма','tools'],['Оставленный вагон','personal'],['Кладовая','cargo']]},
+  camp: {name:'Турбаза',time:2,climate:'cold',desc:'Снаряжение в домиках у озера',events:['rain','bench','canteen','crates'], bins:[['Полевая кухня','pantry'],['Походный рюкзак','aid'],['Домик смотрителя','personal']]}
+};
+const CLIMATE = {
+  mild:{name:'Под крышей', body:36.6}, wind:{name:'Ветер',body:36.0},
+  cold:{name:'Холод',body:35.4}, hot:{name:'Духота',body:38.0}
+};
+// Choices show their game costs before the player commits.
+const EVENTS = {
+  rain:{title:'Косой дождь',text:'Ветер загоняет воду под навес. До следующего укрытия несколько шагов.',
+    choices:[['Переждать под крышей','1 ч, стресс −8',{hours:1,stress:-8}],['Перебежать двор','Температура −0,4 °C',{temp:-0.4}]]},
+  echo:{title:'За перегородкой',text:'Из соседнего помещения доносятся торопливые шаги.',
+    choices:[['Прислушаться','1 ч, стресс −10',{hours:1,stress:-10}],['Продолжить поиск','Стресс +12',{stress:12}]]},
+  bench:{title:'Тихий угол',text:'У стены стоит сухая скамейка. Рядом забыт чей-то пакет.',
+    choices:[['Сделать привал','1 ч, усталость −18',{hours:1,fatigue:-18}],['Проверить пакет','Находка: шоколад',{loot:'snack'}]]},
+  crates:{title:'Рассыпавшийся груз',text:'Между тяжёлыми ящиками видна медицинская сумка.',
+    choices:[['Раздвинуть ящики','Усталость +14, находка: медсумка',{fatigue:14,loot:'pouch'}],['Обойти завал','Стресс −4',{stress:-4}]]},
+  shelf:{title:'Шаткий стеллаж',text:'На верхней полке лежит ящик инструментов. Стеллаж заметно качается.',
+    choices:[['Придержать полку','Ушиб плеча, находка: инструменты',{injury:'bruise',part:'l_upper',loot:'toolbox'}],['Оставить ящик','Без затрат',{}]]},
+  dust:{title:'Облако пыли',text:'С потолка сыплется штукатурка. В соседнюю комнату ведёт обходной коридор.',
+    choices:[['Пойти в обход','1 игровой час',{hours:1}],['Пройти через пыль','Общая слабость',{disease:'weakness'}]]},
+  cart:{title:'Тележка у ворот',text:'За застрявшей тележкой блестит радиоприёмник.',
+    choices:[['Откатить тележку','Энергия −8, находка: радио',{energy:-8,loot:'radio'}],['Оставить на месте','Без затрат',{}]]},
+  signal:{title:'Позывной в эфире',text:'В наушниках дежурного поста слышен короткий сигнал.',
+    choices:[['Дослушать передачу','1 ч, стресс −15',{hours:1,stress:-15}],['Забрать приёмник','Стресс +6, находка: радио',{stress:6,loot:'radio'}]]},
+  canteen:{title:'Полевая кружка',text:'На столе стоит закрытый термос, рядом — помятая фляга.',
+    choices:[['Осмотреть термос','1 ч, находка: термос',{hours:1,loot:'thermos'}],['Попробовать воду','Вода +12, кишечное расстройство',{water:12,disease:'stomach'}]]}
+};
 // Durations count game hours. Rest advances recovery twice as fast.
 const INJURIES = {
   bruise: {name: 'Ушиб', hours: 6, severity: 'Лёгкая', effect: 'Во время вылазки каждый ушиб отнимает ещё 1 энергию в час.'},
@@ -38,6 +117,10 @@ const SYSTEMIC = {
   stomach: {name: 'Кишечное расстройство', hours: 8, severity: 'Средняя', effect: 'Запас воды дополнительно снижается на 2 за каждый игровой час.'}
 };
 const HAZARDS = {
+  clinic: {injuries:['scratch','cut'], diseases:['weakness','cold']},
+  camp: {injuries:['strain','dirty'], diseases:['cold','stomach']},
+  depot: {injuries:['burn','bruise'], diseases:['weakness','stomach']},
+  tower: {injuries:['strain','bruise'], diseases:['cold','weakness']},
   store: {injuries: ['scratch','strain','cut'], diseases: ['weakness','stomach']},
   yard: {injuries: ['bruise','strain','dirty'], diseases: ['weakness','cold']},
   warehouse: {injuries: ['cut','burn','dirty','bruise'], diseases: ['cold','stomach']}
@@ -45,16 +128,17 @@ const HAZARDS = {
 const KEYS = Object.keys(PARTS);
 const limbs = KEYS.filter(part => part.startsWith('l_') || part.startsWith('r_'));
 const playerId = tg?.initDataUnsafe?.user?.id || 'guest';
-const SAVE = 'vitals.game.v003.' + playerId;
+const SAVE = 'vitals.game.v004.' + playerId;
+const V3_SAVE = 'vitals.game.v003.' + playerId;
 const OLD_SAVE = 'vitals.game.v002.' + playerId;
 const clamp = value => Math.max(0, Math.min(100, value));
 const rand = (low, high) => low + Math.floor(Math.random() * (high - low + 1));
 const pick = list => list[rand(0, list.length - 1)];
 const fresh = () => ({
-  version: 3, hour: 8, food: 85, water: 90, energy: 75,
+  version: 4, temp: 36.6, stress: 10, fatigue: 15, raid: null, hour: 8, food: 85, water: 90, energy: 75,
   body: Object.fromEntries(KEYS.map(p => [p, 100])),
   conditions: Object.fromEntries(KEYS.map(p => [p, []])), diseases: [],
-  inventory: {food: 2, water: 2, kit: 2, parts: 0},
+  inventory: Object.fromEntries(Object.keys(GEAR).map(k=>[k,['food','water','kit'].includes(k)?2:0])),
   log: [{time: 'День 1 · 08:00', text: 'Вы добрались до убежища.'}], active: true, trips: 0
 });
 
@@ -62,7 +146,7 @@ function validBase(game) {
   return game && Number.isInteger(game.hour) && game.hour >= 0
     && ['food','water','energy'].every(k => Number.isFinite(game[k]))
     && KEYS.every(p => Number.isFinite(game.body?.[p]) && Array.isArray(game.conditions?.[p]))
-    && Object.keys(ITEMS).every(k => Number.isInteger(game.inventory?.[k]) && game.inventory[k] >= 0)
+    && ['food','water','kit','parts'].every(k => Number.isInteger(game.inventory?.[k]) && game.inventory[k] >= 0)
     && Array.isArray(game.log) && game.log.every(entry => typeof entry?.text === 'string' && typeof entry.time === 'string')
     && typeof game.active === 'boolean' && Number.isInteger(game.trips);
 }
@@ -88,16 +172,41 @@ function readSlot(key) {
   try { return JSON.parse(localStorage.getItem(key)); }
   catch { storageOK = false; return null; }
 }
-function load() {
-  const game = readSlot(SAVE);
-  if (validBase(game) && game.version === 3 && validList(game.diseases, SYSTEMIC)
-    && KEYS.every(p => validList(game.conditions[p], INJURIES))) return game;
-  return migrate(readSlot(OLD_SAVE)) || fresh();
+function validHealth(game) {
+  return validBase(game) && validList(game.diseases,SYSTEMIC)
+    && KEYS.every(p => validList(game.conditions[p],INJURIES));
 }
-let s = load(), page = 'health', selected = 'chest', view = 'front', notice = '';
+function validCurrent(game) {
+  return game?.version === 4 && validHealth(game) && validRaid(game.raid)
+    && Number.isFinite(game.temp) && game.temp >= 34.5 && game.temp <= 39.2
+    && [game.stress,game.fatigue].every(v=>Number.isInteger(v) && v>=0 && v<=100)
+    && Object.keys(GEAR).every(k=>Number.isInteger(game.inventory[k]) && game.inventory[k]>=0);
+}
+function load() {
+  const game=readSlot(SAVE);
+  if (validCurrent(game)) return game;
+  const previous=readSlot(V3_SAVE);
+  const old=previous?.version===3 && validHealth(previous) ? previous : migrate(readSlot(OLD_SAVE));
+  if (!old) return fresh();
+  const base=fresh();
+  return {...base,...old,version:4,inventory:{...base.inventory,...old.inventory}};
+}
+let s=load(), page=s.raid?'trips':'health', selected='chest', view='front', notice='';
+let focusItem=null, turned=false, lastSave=null;
 function save() {
-  try { localStorage.setItem(SAVE, JSON.stringify(s)); storageOK = true; }
-  catch { storageOK = false; }
+  try {const raw=JSON.stringify(s);localStorage.setItem(SAVE,raw);lastSave=raw;storageOK=true}
+  catch {storageOK=false}
+}
+function syncSave() {
+  try {
+    const raw=localStorage.getItem(SAVE);
+    if (!raw || raw===lastSave) return false;
+    const next=JSON.parse(raw);
+    if (!validCurrent(next)) return false;
+    s=next; lastSave=raw; clearSelection();
+    notice='Прогресс обновлён из другой вкладки.';
+    return true;
+  } catch {return false}
 }
 const clock = () => `День ${Math.floor(s.hour / 24) + 1} · ${String(s.hour % 24).padStart(2, '0')}:00`;
 const hp = () => Math.round(KEYS.reduce((total, p) => total + s.body[p], 0) / KEYS.length);
@@ -141,6 +250,7 @@ function localHour(part, mode, canHeal) {
 function checkEnd() {
   if (s.active && hp() <= 15) {
     s.active = false;
+    s.raid = null; clearSelection();
     note('Персонаж больше не может продолжать. Игра окончена.');
   }
 }
@@ -153,6 +263,7 @@ function tick(hours, mode = 'wait') {
     s.water = clamp(s.water - 4 - (has('stomach') ? 2 : 0));
     const coldCost = has('cold') && mode !== 'wait' ? 2 : 0;
     s.energy = clamp(s.energy + (rest ? 9 : -4) - coldCost - (has('weakness') ? 1 : 0));
+    vitalHour(mode);
     for (const part of KEYS) {
       if (!s.food || !s.water) s.body[part] = clamp(s.body[part] - 2);
       localHour(part, mode, rest && s.food > 20 && s.water > 20);
@@ -165,34 +276,194 @@ function tripHours(location) {
   const slowed = KEYS.some(p => s.conditions[p].some(c => c.id === 'strain'));
   return location.time + (slowed ? 1 : 0);
 }
-function explore(id) {
-  const location = LOC[id];
-  if (!location || !s.active) return;
-  if (s.energy < 15) { notice = 'Недостаточно энергии. Отдохните в убежище.'; return; }
-  tick(tripHours(location), 'trip');
+function temperature(value) {
+  return Math.round(Math.max(34.5, Math.min(39.2, value)) * 10) / 10;
+}
+function symptoms() {
+  const list = [];
+  if (s.temp < 36) list.push('Озноб · дополнительно −2 энергии в час');
+  if (s.temp >= 37.6) list.push('Жар · дополнительно −2 воды в час');
+  if (s.stress >= 65) list.push('Дрожь в руках · обыск длится на час дольше');
+  if (s.fatigue >= 65) list.push('Тяжесть в ногах · в вылазке дополнительно −2 энергии в час');
+  return list;
+}
+function vitalHour(mode) {
+  const outside = mode === 'trip';
+  const rest = mode === 'rest';
+  const climate = outside && s.raid ? CLIMATE[LOC[s.raid.site].climate] : CLIMATE.mild;
+  const target = climate.body + (s.diseases.some(c=>c.id === 'cold') ? 1.1 : 0);
+  s.temp = temperature(s.temp + Math.max(-0.3, Math.min(0.3, target - s.temp)));
+  s.fatigue = clamp(s.fatigue + (rest ? -11 : outside ? 7 : 1));
+  s.stress = clamp(s.stress + (rest ? -8 : outside ? 4 : -3));
+  if (s.temp < 36) s.energy = clamp(s.energy - 2);
+  if (s.temp >= 37.6) s.water = clamp(s.water - 2);
+  if (outside && s.fatigue >= 65) s.energy = clamp(s.energy - 2);
+}
+function dimensions(kind, rotated) {
+  const [w,h] = GEAR[kind].size;
+  return rotated ? [h,w] : [w,h];
+}
+function fits(items, index, x, y, rotated) {
+  if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 0) return false;
+  const [w,h] = dimensions(items[index].kind, rotated);
+  if (x + w > PACK_W || y + h > PACK_H) return false;
+  return !items.some((item,i) => {
+    if (i === index || !item.pos) return false;
+    const [iw,ih] = dimensions(item.kind, item.pos.rot);
+    return x < item.pos.x + iw && x + w > item.pos.x && y < item.pos.y + ih && y + h > item.pos.y;
+  });
+}
+function validRaid(raid) {
+  if (raid === null) return true;
+  if (!raid || !Object.hasOwn(LOC, raid.site) || !Array.isArray(raid.items) || !raid.items.length
+    || !Array.isArray(raid.seenEvents) || !raid.seenEvents.every(id=>LOC[raid.site].events.includes(id))
+    || !(raid.event === null || raid.seenEvents.includes(raid.event))
+    || !Number.isInteger(raid.searches) || !Number.isInteger(raid.nextEvent)
+    || !Number.isInteger(raid.bin) || !LOC[raid.site].bins[raid.bin]) return false;
+  const items = raid.items;
+  return items.every(it => it && Number.isInteger(it.bin) && LOC[raid.site].bins[it.bin]
+    && (it.kind === null || Object.hasOwn(GEAR,it.kind)) && typeof it.seen === 'boolean'
+    && (it.pos === null || (it.seen && it.kind && typeof it.pos?.rot === 'boolean')))
+    && items.every((it,i)=>!it.pos || fits(items,i,it.pos.x,it.pos.y,it.pos.rot));
+}
+function searchHours() { return s.stress >= 65 ? 2 : 1; }
+function clearSelection() { focusItem = null; turned = false; }
+function startRaid(id) {
+  if (s.raid || !Object.hasOwn(LOC,id) || !s.active || s.energy < 15) return;
+  const loc = LOC[id], items = [];
+  for (const [bin, [,pool]] of loc.bins.entries()) {
+    // At least one real find per container. Its position changes between raids.
+    const guaranteed = rand(0,2);
+    for (let slot = 0; slot < 3; slot++) {
+      const kind = slot === guaranteed || Math.random() > 0.21 ? pick(POOLS[pool]) : null;
+      items.push({bin,kind,seen:false,pos:null});
+    }
+  }
+  s.raid = {site:id,items,bin:0,searches:0,event:null,seenEvents:[],nextEvent:rand(1,2)};
+  clearSelection();
+  page = 'trips';
+  tick(tripHours(loc),'trip');
   if (!s.active) return;
-  s.trips++;
-  const found = [];
-  for (const [k, [a, b]] of Object.entries(location.loot)) {
-    const count = rand(a, b);
-    s.inventory[k] += count;
-    if (count) found.push(`${ITEMS[k][0]} ×${count}`);
+  let arrival = 'Вы на месте · ' + loc.name + '.';
+  if (Math.random() < loc.time * 0.12) {
+    const hazard = HAZARDS[id];
+    if (Math.random() < 0.75) {
+      const injury = pick(hazard.injuries), part = pick(injury === 'strain' ? limbs : KEYS);
+      s.body[part] = clamp(s.body[part] - rand(10,18));
+      addCondition(s.conditions[part], injury, INJURIES);
+      arrival += ' В пути: ' + PARTS[part] + ' · ' + INJURIES[injury].name + '.';
+    } else {
+      const disease = pick(hazard.diseases);
+      addCondition(s.diseases,disease,SYSTEMIC);
+      arrival += ' В пути: ' + SYSTEMIC[disease].name + '.';
+    }
   }
-  let text = location.name + ' · ' + (found.join(', ') || 'Ничего не найдено') + '.';
-  if (Math.random() < location.risk) {
-    const idInjury = pick(HAZARDS[id].injuries);
-    const part = pick(idInjury === 'strain' ? limbs : KEYS);
-    s.body[part] = clamp(s.body[part] - rand(10, 25));
-    addCondition(s.conditions[part], idInjury, INJURIES);
-    text += ` ${PARTS[part]} · ${INJURIES[idInjury].name}.`;
-  }
-  if (Math.random() < .12) {
-    const disease = pick(HAZARDS[id].diseases);
-    addCondition(s.diseases, disease, SYSTEMIC);
-    text += ` Общее состояние · ${SYSTEMIC[disease].name}.`;
-  }
-  note(text);
+  note(arrival);
   checkEnd();
+}
+function inspectSlot(index) {
+  const raid = s.raid, item = raid.items[index];
+  if (!item || item.bin !== raid.bin || item.seen || raid.event) return;
+  if (s.energy < 5) { notice = 'Для поиска нужно 5 энергии. Можно вернуться с собранным.'; return; }
+  tick(searchHours(),'trip');
+  if (!s.active) return;
+  item.seen = true;
+  raid.searches++;
+  clearSelection();
+  if (item.kind) focusItem = index;
+  note(item.kind ? 'Найдено: ' + GEAR[item.kind].name + '.' : 'Отсек оказался пуст.');
+  if (raid.searches >= raid.nextEvent) {
+    const pool = LOC[raid.site].events.filter(id => !raid.seenEvents.includes(id));
+    if (pool.length) {
+      raid.event = pick(pool);
+      raid.seenEvents.push(raid.event);
+      raid.nextEvent = raid.searches + rand(2,3);
+    }
+  }
+}
+function resolveEvent(id, choiceIndex) {
+  const raid = s.raid;
+  if (!id || id !== raid.event) return;
+  const event = EVENTS[id], choice = event.choices[choiceIndex];
+  if (!choice) return;
+  const [label,,fx] = choice;
+  raid.event = null;
+  if (fx.hours) tick(fx.hours,'trip');
+  if (!s.active) return;
+  for (const stat of ['fatigue','stress','energy','water']) if (fx[stat]) s[stat] = clamp(s[stat] + fx[stat]);
+  if (fx.temp) s.temp = temperature(s.temp + fx.temp);
+  if (fx.injury) {
+    addCondition(s.conditions[fx.part],fx.injury,INJURIES);
+    s.body[fx.part] = clamp(s.body[fx.part] - 10);
+  }
+  if (fx.disease) addCondition(s.diseases,fx.disease,SYSTEMIC);
+  if (fx.loot) {
+    raid.items.push({bin:raid.bin,kind:fx.loot,seen:true,pos:null});
+    focusItem = raid.items.length - 1;
+    turned = false;
+  }
+  note(event.title + ' · ' + label + '. ' + choice[1] + '.');
+  checkEnd();
+}
+function selectFind(index) {
+  const item = s.raid.items[index];
+  if (!item?.kind || !item.seen || (!item.pos && item.bin !== s.raid.bin)) return;
+  focusItem = index;
+  turned = item.pos?.rot || false;
+}
+function placeFind(x,y) {
+  const items = s.raid.items, item = items[focusItem];
+  if (!item?.seen || !item.kind || (!item.pos && item.bin !== s.raid.bin)) return false;
+  if (!fits(items,focusItem,x,y,turned)) {
+    notice = 'Предмет не помещается сюда. Поверните его или выберите другую клетку.';
+    return false;
+  }
+  item.pos = {x,y,rot:turned};
+  notice = GEAR[item.kind].name + ' · в рюкзаке.';
+  clearSelection();
+  return true;
+}
+function autoPlace() {
+  if (focusItem === null) return;
+  for (const rot of [turned,!turned]) {
+    for (let y=0; y<PACK_H; y++) for (let x=0; x<PACK_W; x++) {
+      if (fits(s.raid.items,focusItem,x,y,rot)) { turned=rot; placeFind(x,y); return; }
+    }
+  }
+  notice = 'Свободного места такой формы нет. Можно переложить добычу.';
+}
+function extractRaid() {
+  const raid = s.raid;
+  if (!raid || !s.active) return;
+  tick(1,'trip');
+  if (!s.active) return;
+  const counts = {};
+  for (const item of raid.items) if (item.pos) {
+    s.inventory[item.kind]++;
+    counts[item.kind] = (counts[item.kind] || 0) + 1;
+  }
+  s.trips++;
+  s.raid = null;
+  clearSelection();
+  page = 'inventory';
+  const haul = Object.entries(counts).map(([k,n])=>GEAR[k].name+' ×'+n).join(', ');
+  note('Возвращение · ' + LOC[raid.site].name + '. ' + (haul ? 'В убежище: ' + haul + '.' : 'Рюкзак пуст.'));
+}
+function useStash(id) {
+  if (s.raid || !s.inventory[id]) return;
+  if (id === 'food' || id === 'water') { use(id); return; }
+  if (id === 'snack') {
+    if (s.food >= 100 && s.energy >= 100) return;
+    s.food = clamp(s.food+15); s.energy = clamp(s.energy+8);
+  } else if (id === 'thermos') {
+    if (s.water >= 100 && s.temp >= 36.6) return;
+    s.water = clamp(s.water+20);
+    if (s.temp < 36.6) s.temp = temperature(Math.min(36.6,s.temp+0.3));
+  } else if (id === 'pouch') s.inventory.kit += 2;
+  else if (['tape','radio','toolbox'].includes(id)) s.inventory.parts += {tape:2,radio:4,toolbox:5}[id];
+  else return;
+  s.inventory[id]--;
+  note(GEAR[id].name + ' · ' + GEAR[id].use + '.');
 }
 function use(k) {
   if (!s.inventory[k] || s[k] >= 100) return;
@@ -248,7 +519,7 @@ function conditionCard(c, scope) {
     <p>${effect}</p>
     <div class="case-recovery"><span>До восстановления</span><strong>${c.remaining} ч</strong></div>
     <div class="case-track" aria-hidden="true"><i style="width:${Math.min(100, 100*c.remaining/definition.hours)}%"></i></div>
-    <button class="smallbtn" data-action="tend:${scope}:${c.id}"${disabled(!s.active || !s.inventory.kit)}>
+    <button class="smallbtn" data-action="tend:${scope}:${c.id}"${disabled(!!s.raid || !s.active || !s.inventory.kit)}>
       Уход · −${Math.min(c.remaining, 4)} ч · 1 набор
     </button>
   </article>`;
@@ -256,15 +527,16 @@ function conditionCard(c, scope) {
 function health() {
   const value = s.body[selected];
   const affected = KEYS.filter(part => s.conditions[part].length);
-  const needsAttention = affected.length > 0 || s.diseases.length > 0 || hp() < 90;
+  const needsAttention = affected.length > 0 || s.diseases.length > 0 || hp() < 90 || symptoms().length > 0;
   const local = s.conditions[selected];
-  const kits = `Наборы восстановления: ${s.inventory.kit}`;
+  const kits = s.raid ? 'Наборы восстановления доступны в убежище.' : `Наборы восстановления: ${s.inventory.kit}`;
   return `<div class="panel">
     <div class="summary"><div><div class="eyebrow">Общее состояние</div>
       <div class="big" style="color:${color(hp())}">${hp()}<span style="font-size:20px">%</span></div></div>
       <div class="status" style="color:${needsAttention?'var(--amber)':'var(--green)'}">● ${needsAttention?'Требуется внимание':'Стабильно'}
       <div class="muted">Вылазок: ${s.trips}</div></div></div>
     <div class="stats">${stat('Сытость', s.food)}${stat('Вода', s.water)}${stat('Энергия', s.energy)}</div>
+    ${bodyReadings()}
   </div>
   <div class="panel">
     <div class="sectionline"><div><div class="eyebrow">01 / health tab</div><h2 style="margin:2px 0 0">Карта тела</h2></div>
@@ -280,7 +552,7 @@ function health() {
     <div class="detail" id="part-detail"><div class="sectionline"><h2>${PARTS[selected]}</h2><b style="color:${color(value)}">${value}/100</b></div>${bar(value)}
       ${local.length ? local.map(c=>conditionCard(c, selected)).join('') : '<p class="case-empty">Травм не обнаружено</p>'}
       <div class="muted">${kits}</div>
-      ${value < 100 ? `<button class="action secondary" data-action="restore"${disabled(!s.active || !s.inventory.kit)}>Восстановить +${Math.min(30, 100-value)} HP · 1 набор</button>` : ''}
+      ${value < 100 ? `<button class="action secondary" data-action="restore"${disabled(!!s.raid || !s.active || !s.inventory.kit)}>Восстановить +${Math.min(30, 100-value)} HP · 1 набор</button>` : ''}
     </div>
   </div>
   <div class="panel">
@@ -288,26 +560,207 @@ function health() {
     ${s.diseases.length ? s.diseases.map(c=>conditionCard(c, 'system')).join('') + `<div class="muted">${kits}</div>` : '<p class="muted">Общих состояний не обнаружено</p>'}
   </div>`;
 }
+function bodyReadings() {
+  const alerts = symptoms();
+  const values = [['Температура',s.temp.toFixed(1).replace('.',',')+' °C',s.temp < 36 || s.temp >= 37.6],
+    ['Стресс',s.stress+'%',s.stress >= 65],['Усталость',s.fatigue+'%',s.fatigue >= 65]];
+  return `<div class="readings">${values.map(([name,value,warning])=>`<div><span>${name}</span><b class="${warning?'warning':''}">${value}</b></div>`).join('')}</div>
+    ${alerts.length ? `<ul class="symptoms">${alerts.map(text=>`<li>${text}</li>`).join('')}</ul>` : '<p class="muted quiet">Выраженных симптомов нет.</p>'}`;
+}
+function actionButton(action,label,cls='smallbtn',off=false) {
+  return `<button class="${cls}" data-action="${action}"${disabled(off)}>${label}</button>`;
+}
+function routeList() {
+  return `<section class="panel"><div class="eyebrow">04 / expedition</div><h1>Вылазки</h1>
+    <p class="muted">Выберите маршрут. На месте можно обыскать три контейнера. Обратная дорога займёт 1 ч.</p>
+    ${s.energy < 15?'<p class="warning">Для выхода нужно 15 энергии. Восстановите силы в убежище.</p>':''}
+    <div class="routes">${Object.entries(LOC).map(([id,l])=>`<article class="route"><div class="route-meta">${CLIMATE[l.climate].name} · путь ${tripHours(l)} ч</div><h2>${l.name}</h2>
+      <p>${l.desc}</p>${actionButton('go:'+id,'Выйти','smallbtn',s.energy<15||!s.active)}</article>`).join('')}</div></section>`;
+}
+function encounter(raid) {
+  if (!raid.event) return '';
+  const event = EVENTS[raid.event];
+  return `<section class="panel encounter" id="raid-event"><div class="eyebrow">Событие</div><h2>${event.title}</h2><p>${event.text}</p>
+    ${event.choices.map(([label,cost],i)=>actionButton(`event:${raid.event}:${i}`,`<b>${label}</b><small>${cost}</small>`,'choice')).join('')}</section>`;
+}
+function containerView(raid) {
+  const bins = LOC[raid.site].bins;
+  const items = raid.items;
+  const buttons = bins.map(([name],i)=>{
+    const here = items.filter(it=>it.bin===i);
+    return `<button data-action="bin:${i}" aria-pressed="${raid.bin===i}">${name}<small>${here.filter(it=>it.seen).length}/${here.length} осмотрено</small></button>`;
+  }).join('');
+  const slots = items.map((it,i)=>{
+    if (it.bin!==raid.bin) return '';
+    if (!it.seen) return actionButton('search:'+i,'<b aria-hidden="true">?</b><span>Обыскать</span>','slot unknown',!!raid.event||s.energy<5);
+    if (!it.kind || it.pos) return `<div class="slot spent"><b aria-hidden="true">${it.pos?'✓':'·'}</b><span>${it.pos?'В рюкзаке':'Пусто'}</span></div>`;
+    const g = GEAR[it.kind];
+    return `<button class="slot find${focusItem===i?' selected':''}" draggable="true" data-action="select:${i}">
+      <b aria-hidden="true">${g.icon}</b><span>${g.name}</span><small>${g.size.join('×')}</small></button>`;
+  }).join('');
+  return `<section class="panel" id="cache-panel"><div class="sectionline"><h2>Обыск</h2><span class="muted">${searchHours()} ч за отсек</span></div>
+    <div class="bin-tabs">${buttons}</div><div class="loot-slots">${slots}</div>
+    ${raid.event?'<p class="muted quiet">Чтобы продолжить обыск, выберите действие в событии.</p>':''}
+    ${s.energy<5?'<p class="warning">Энергии для обыска мало. Собранное можно вынести.</p>':''}</section>`;
+}
+function occupiedCells(items) {
+  return items.reduce((area,it)=>it.pos ? area + GEAR[it.kind].size[0]*GEAR[it.kind].size[1] : area,0);
+}
+function packView(raid) {
+  const items = raid.items, selectedItem = items[focusItem], gear = selectedItem && GEAR[selectedItem.kind];
+  let grid = '';
+  for (let y=0;y<PACK_H;y++) for (let x=0;x<PACK_W;x++) {
+    const ok = !!gear && fits(items,focusItem,x,y,turned);
+    grid += `<button class="cell${ok?' fits':''}" style="grid-area:${y+1}/${x+1}" data-action="place:${x}:${y}" aria-label="Положить: столбец ${x+1}, ряд ${y+1}"${disabled(!ok)}></button>`;
+  }
+  for (const [i,it] of items.entries()) {
+    if (!it.pos) continue;
+    const g = GEAR[it.kind], [w,h] = dimensions(it.kind,it.pos.rot);
+    const own = focusItem===i;
+    grid += `<button class="packed${own?' moving':''}" draggable="true" data-action="select:${i}"
+      style="grid-column:${it.pos.x+1}/span ${w};grid-row:${it.pos.y+1}/span ${h}"
+      aria-label="${g.name}, ${w} на ${h}, переместить" ${own?'tabindex="-1"':''}><b>${g.icon}</b><span>${g.name}</span></button>`;
+  }
+  let controls = '<p class="muted quiet">Нажмите на находку или перетащите её в рюкзак.</p>';
+  if (gear) {
+    const [w,h] = dimensions(selectedItem.kind,turned);
+    controls = `<div class="pack-focus"><div><b>${gear.name}</b> <span class="muted">${w}×${h}</span></div>
+      <p class="muted">${gear.use}. Выберите подсвеченную клетку для левого верхнего угла.</p>
+      <div class="pack-tools">${w!==h?actionButton('rotate','↻ Повернуть'):''}
+      ${actionButton('auto','Уложить автоматически')}
+      ${selectedItem.pos?actionButton('drop','Вернуть в контейнер'):''}${actionButton('clear','Отмена')}</div></div>`;
+  }
+  return `<section class="panel" id="pack-panel"><div class="sectionline"><h2>Рюкзак</h2><span class="capacity">${occupiedCells(items)} / ${PACK_W*PACK_H} клеток</span></div>
+    <div class="pack-grid" aria-label="Рюкзак, 4 на 3 клетки">${grid}</div>${controls}
+    ${page==='trips'?'<a class="to-cache" href="#cache-panel">К контейнерам ↑</a>':''}</section>`;
+}
 function trips() {
-  return `<div class="panel"><div class="eyebrow">04 / expedition</div><h1>Вылазка</h1>
-    <p class="muted">После поиска ресурсов персонаж возвращается в убежище.</p>
-    ${Object.entries(LOC).map(([id, location]) => {
-      const duration = tripHours(location);
-      return `<div class="location"><div><b>${location.name}</b>
-        <div class="muted">${location.desc} · ${duration} ч</div>
-        ${duration > location.time ? '<div class="muted warning">Растяжение · маршрут дольше на 1 ч</div>' : ''}
-        <div class="muted">Риск травмы: ${Math.round(location.risk*100)}% · недомогания: 12%</div>
-        </div><button class="smallbtn" data-action="go:${id}"${disabled(!s.active || s.energy < 15)}>Идти</button></div>`;
+  if (!s.raid) return routeList();
+  const raid = s.raid, site = LOC[raid.site];
+  return `<div class="panel"><div class="eyebrow">Вылазка · ${CLIMATE[site.climate].name}</div><div class="sectionline"><h1>${site.name}</h1><span class="chip">Энергия ${s.energy}%</span></div>
+    ${bodyReadings()}</div>${encounter(raid)}${containerView(raid)}${packView(raid)}
+    <div class="panel"><h2>Возвращение</h2><p class="muted">В убежище попадёт только содержимое рюкзака.</p>
+    ${actionButton('extract','Вернуться с добычей · 1 ч','action')}</div>`;
+}
+function inventory() {
+  if (s.raid) return packView(s.raid) + '<div class="panel"><button class="action" data-page="trips">Вернуться к обыску</button></div>';
+  return `<div class="panel"><div class="eyebrow">02 / inventory</div><h1>Запасы убежища</h1>
+    ${Object.entries(GEAR).filter(([id])=>s.inventory[id]>0||['food','water','kit','parts'].includes(id)).map(([id,g])=>{
+      let button='';
+      if (id==='kit') button='<button class="smallbtn" data-page="health">К телу</button>';
+      else if (id!=='parts') {
+        const label = id==='pouch'?'Распаковать':['radio','toolbox','tape'].includes(id)?'Разобрать':'Использовать';
+        const full = (id==='food'||id==='water')?s[id]>=100:id==='snack'?s.food>=100&&s.energy>=100:id==='thermos'?s.water>=100&&s.temp>=36.6:false;
+        button=actionButton('use:'+id,label,'smallbtn',!s.active||!s.inventory[id]||full);
+      }
+      return `<div class="item"><span class="item-icon">${g.icon}</span><div class="item-name"><b>${g.name} ×${s.inventory[id]}</b><div class="muted">${g.use}</div></div>${button}</div>`;
     }).join('')}</div>`;
 }
-function inventory(){return `<div class="panel"><div class="eyebrow">02 / inventory</div><h1>Инвентарь</h1>${Object.entries(ITEMS).map(([k,[n,i]])=>`<div class="item"><span class="item-icon">${i}</span><div class="item-name"><b>${n}</b><div class="muted">В наличии: ${s.inventory[k]}</div></div>${['food','water'].includes(k)?`<button class="smallbtn" data-action="${k}"${disabled(!s.active||!s.inventory[k]||s[k]>=100)}>Использовать</button>`:k==='kit'?'<button class="smallbtn" data-page="health">К телу</button>':''}</div>`).join('')}</div>`}
-function shelter(){return `<div class="panel"><div class="eyebrow">03 / shelter</div><h1>Убежище</h1><p class="muted">Во время отдыха за каждый час проходит 2 ч восстановления травм и заболеваний. Сытость и вода расходуются как обычно.</p><div class="stats">${stat('Сытость',s.food)}${stat('Вода',s.water)}${stat('Энергия',s.energy)}</div><button class="action" data-action="rest"${disabled(!s.active)}>Отдыхать · 4 часа</button><button class="action secondary" data-action="wait"${disabled(!s.active)}>Ждать · 1 час</button></div><div class="panel"><h2>Сохранение</h2><p class="muted">Прогресс сохраняется в этом браузере или клиенте Telegram.</p><button class="action danger" data-action="ask">Новая игра</button></div>`}
+function raidCommand(cmd,args) {
+  const raid = s.raid, index = Number(args[0]);
+  switch (cmd) {
+    case 'bin':
+      if (LOC[raid.site].bins[index]) { raid.bin=index; clearSelection(); }
+      break;
+    case 'search': inspectSlot(index); break;
+    case 'select': selectFind(index); break;
+    case 'place': placeFind(index,Number(args[1])); break;
+    case 'rotate': if (focusItem!==null) turned=!turned; break;
+    case 'clear': clearSelection(); break;
+    case 'auto': autoPlace(); break;
+    case 'drop': {
+      const item=raid.items[focusItem];
+      if (item?.pos) { item.pos=null; raid.bin=item.bin; notice='Предмет возвращён в исходный контейнер.'; clearSelection(); }
+      break;
+    }
+    case 'event': resolveEvent(args[0],Number(args[1])); break;
+    case 'extract': extractRaid(); break;
+  }
+}
+function action(a) {
+  if (a==='ask' || a==='cancel') { $('confirm').hidden=a==='cancel'; return; }
+  if (syncSave()) { render(); return; }
+  notice='';
+  const [cmd,...args]=a.split(':');
+  if (cmd==='reset') {
+    s=fresh(); clearSelection(); selected='chest'; view='front'; page='health';
+    $('confirm').hidden=true; notice='Новая игра начата.';
+  } else if (!s.active) return;
+  else if (s.raid) raidCommand(cmd,args);
+  else {
+    switch (cmd) {
+      case 'go': startRaid(args[0]); break;
+      case 'use': useStash(args[0]); break;
+      case 'restore': restore(); break;
+      case 'tend': tend(args[0],args[1]); break;
+      case 'rest': tick(4,'rest'); if(s.active) note('Вы отдохнули 4 часа.'); break;
+      case 'wait': tick(1); if(s.active) note('Прошёл один час.'); break;
+    }
+  }
+  save(); render();
+  if (s.raid && page==='trips') {
+    let dest=null;
+    if (s.raid.event && cmd==='search') dest='raid-event';
+    else if (['search','select','event'].includes(cmd) && focusItem!==null) dest='pack-panel';
+    else if (['go','event','drop'].includes(cmd)) dest='cache-panel';
+    if (dest) $(dest)?.scrollIntoView({block:'start'});
+  } else if (cmd==='extract') window.scrollTo(0,0);
+  try { tg?.HapticFeedback?.impactOccurred('light'); } catch {}
+}
+function shelter(){if(s.raid)return '<div class="panel"><h1>Убежище</h1><p>Вы на вылазке. Отдых и запасы доступны после возвращения.</p><button class="action" data-page="trips">К вылазке</button></div>';return `<div class="panel"><div class="eyebrow">03 / shelter</div><h1>Убежище</h1><p class="muted">Во время отдыха за каждый час проходит 2 ч восстановления травм и заболеваний. Отдых снижает стресс и усталость, температура постепенно возвращается к норме.</p><div class="stats">${stat('Сытость',s.food)}${stat('Вода',s.water)}${stat('Энергия',s.energy)}</div><button class="action" data-action="rest"${disabled(!s.active)}>Отдыхать · 4 часа</button><button class="action secondary" data-action="wait"${disabled(!s.active)}>Ждать · 1 час</button></div><div class="panel"><h2>Сохранение</h2><p class="muted">Прогресс сохраняется в этом браузере или клиенте Telegram.</p><button class="action danger" data-action="ask">Новая игра</button></div>`}
 
 function journal(){return `<div class="panel"><div class="eyebrow">05 / journal</div><h1>Журнал</h1>${s.log.slice().reverse().map(e=>`<div class="journal"><div class="eyebrow">${esc(e.time)}</div><p>${esc(e.text)}</p></div>`).join('')}</div>`}
 const pages={health:['♡','Здоровье',health],inventory:['▣','Вещи',inventory],shelter:['⌂','Убежище',shelter],trips:['↗','Вылазка',trips],journal:['▤','Журнал',journal]};
-function render(){ $('clock').textContent=clock();$('notice').hidden=!notice;$('notice').textContent=notice;$('screen').innerHTML=(!s.active?'<div class="panel"><h2 class="warning">Игра окончена</h2><button class="action danger" data-action="ask">Начать заново</button></div>':'')+pages[page][2]();$('nav').innerHTML=Object.entries(pages).map(([k,[i,n]])=>`<button data-page="${k}" class="${page===k?'on':''}" ${page===k?'aria-current="page"':''}><span>${i}</span>${n}</button>`).join('');$('saveinfo').textContent=storageOK?'ЛОКАЛЬНОЕ СОХРАНЕНИЕ · VITALS v0.0.3':'Сохранение недоступно · прогресс может потеряться';}
+function render(){ $('clock').textContent=clock();$('notice').hidden=!notice;$('notice').textContent=notice;$('screen').innerHTML=(!s.active?'<div class="panel"><h2 class="warning">Игра окончена</h2><button class="action danger" data-action="ask">Начать заново</button></div>':'')+pages[page][2]();$('nav').innerHTML=Object.entries(pages).map(([k,[i,n]])=>`<button data-page="${k}" class="${page===k?'on':''}" ${page===k?'aria-current="page"':''}><span>${i}</span>${n}</button>`).join('');$('saveinfo').textContent=storageOK?'ЛОКАЛЬНОЕ СОХРАНЕНИЕ · VITALS v0.0.4':'Сохранение недоступно · прогресс может потеряться';}
 function choose(p){if(!KEYS.includes(p))return;selected=p;if(p==='back')view='back';if(p==='chest'||p==='abdomen')view='front';render()}
-function action(a){if(a==='ask'){$('confirm').hidden=false;return}if(a==='cancel'){$('confirm').hidden=true;return}if(a==='reset'){s=fresh();notice='Новая игра начата.';selected='chest';view='front';page='health';$('confirm').hidden=true}else{if(!s.active)return;notice='';if(a==='food'||a==='water')use(a);else if(a==='restore')restore();else if(a.startsWith('tend:')){const [,scope,id]=a.split(':');tend(scope,id)}else if(a==='rest'){tick(4,'rest');if(s.active)note('Вы отдохнули 4 часа.')}else if(a==='wait'){tick(1);if(s.active)note('Прошёл один час.')}else if(a.startsWith('go:'))explore(a.slice(3));}save();render();try{tg?.HapticFeedback?.impactOccurred('light')}catch(e){}}
+// Mouse drag and drop shares the same placement rules as the touch and keyboard controls.
+let draggedItem = null;
+function dragTarget(event) {
+  const grid=event.target.closest('.pack-grid');
+  if (!grid || draggedItem === null) return null;
+  for (const cell of grid.querySelectorAll('.cell')) {
+    const r=cell.getBoundingClientRect();
+    if (event.clientX>=r.left && event.clientX<r.right && event.clientY>=r.top && event.clientY<r.bottom) return cell;
+  }
+  return null;
+}
+function clearDragMark() {
+  document.querySelectorAll('.drag-ok,.drag-no').forEach(el=>el.classList.remove('drag-ok','drag-no'));
+}
+document.addEventListener('dragstart',e=>{
+  const el=e.target.closest('[draggable="true"][data-action^="select:"]');
+  if (!el || !s.raid || !e.dataTransfer) return;
+  draggedItem=Number(el.dataset.action.split(':')[1]);
+  e.dataTransfer.effectAllowed='move';
+  e.dataTransfer.setData('text/plain','VITALS');
+});
+document.addEventListener('dragover',e=>{
+  if (draggedItem===null || !s.raid || !e.target.closest('.pack-grid')) return;
+  e.preventDefault();
+  clearDragMark();
+  const cell=dragTarget(e);
+  if (!cell) return;
+  const [,x,y]=cell.dataset.action.split(':');
+  const rot=focusItem===draggedItem ? turned : s.raid.items[draggedItem]?.pos?.rot || false;
+  cell.classList.add(fits(s.raid.items,draggedItem,Number(x),Number(y),rot)?'drag-ok':'drag-no');
+});
+document.addEventListener('drop',e=>{
+  const cell=dragTarget(e);
+  if (!cell || !s.raid) return;
+  e.preventDefault();
+  if (focusItem!==draggedItem) selectFind(draggedItem);
+  if (focusItem===draggedItem) action(cell.dataset.action);
+  draggedItem=null;
+  clearDragMark();
+});
+document.addEventListener('dragend',()=>{draggedItem=null;clearDragMark()});
+document.addEventListener('keydown',e=>{
+  if (e.code!=='KeyR' || e.repeat || e.altKey || e.ctrlKey || e.metaKey || !s.raid
+    || focusItem===null || !['trips','inventory'].includes(page) || e.target.closest('input,select,textarea')) return;
+  e.preventDefault();
+  action('rotate');
+});
+window.addEventListener('storage',e=>{if(e.key===SAVE && syncSave()) render()});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-page],[data-part],[data-action],[data-view]');if(!el||el.disabled)return;if(el.dataset.page){page=el.dataset.page;notice='';render();window.scrollTo(0,0)}else if(el.dataset.part){choose(el.dataset.part);$('part-detail').scrollIntoView({block:'nearest'})}else if(el.dataset.view){view=el.dataset.view;if(view==='back'&&['chest','abdomen'].includes(selected))selected='back';if(view==='front'&&selected==='back')selected='chest';render()}else action(el.dataset.action)});
 document.addEventListener('change',e=>{if(e.target.id==='partselect')choose(e.target.value)});document.addEventListener('keydown',e=>{if(e.target.matches('path[data-part]')&&['Enter',' '].includes(e.key)){e.preventDefault();choose(e.target.dataset.part)}});save();render();
 </script></body></html>
