@@ -50,7 +50,21 @@
 .prep-items{display:flex;gap:5px;flex-wrap:wrap}.store-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;padding:4px;background:#101815;border:1px solid #4f6257;margin:12px 0;border-radius:5px;isolation:isolate}
 .store-tile{position:relative}.store-tile.picked{border:2px solid #d5d9a1}.store-tile em{position:absolute;top:1px;right:2px;border-radius:3px;background:#152218;color:#e5e9d8;font:10px/1.1 monospace;padding:1px 2px}
 .build-row,.stock-row{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.build-row:last-child,.stock-row:last-child{border:0}.build-row p,.build-row small{color:var(--muted);font-size:12px}.build-row button{flex:none}.short{color:#dcafa0}.stock-row>div{display:flex;gap:4px;flex-wrap:wrap}
-</style></head><body><main id="app"><header><div><div class="logo">VITALS<span style="color:var(--green)">+</span></div><div class="sub">survival system / 0.0.5</div></div><div class="chip" id="clock"></div></header><div id="notice" class="notice" role="status" hidden></div><div id="screen"></div><div class="footer" id="saveinfo"></div></main><nav id="nav" aria-label="Разделы"></nav><div id="confirm" class="dialog" hidden><div class="panel"><h2>Начать новую игру?</h2><p class="muted">Текущее сохранение будет заменено.</p><button class="action danger" data-action="reset">Начать заново</button><button class="action secondary" data-action="cancel">Отмена</button></div></div>
+.district-map{position:relative;isolation:isolate;width:100%;height:clamp(245px,46vw,343px);border:1px solid #5b6d59;border-radius:6px;overflow:hidden;background:#25342e;margin:10px 0 14px}
+.district-map>svg{position:absolute;inset:0;width:100%;height:100%;max-height:none}
+.map-north{position:absolute;right:9px;top:7px;color:#cad2b8;font:12px ui-monospace,monospace}
+.map-pin{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;display:grid;place-items:center;padding:0;background:transparent;border:0;color:#e3e7d9}
+.map-pin i,.map-home>span{display:grid;place-items:center;border:1px solid #96a894;width:28px;height:28px;border-radius:50%;background:#21332b;box-shadow:0 1px 5px #101a14;font-style:normal;font-size:16px}
+.map-pin span,.map-home{font:10px/1.3 system-ui,sans-serif}.map-pin span{position:absolute;white-space:nowrap;top:32px;background:#1a271fed;border-radius:2px;color:#d9e3ce;padding:0 3px;pointer-events:none}
+.map-pin.target{z-index:2}.map-pin.target i{background:#e8c27d;border:2px solid #fbe0ad;color:#2c2d1f;box-shadow:0 0 0 3px #b19d6355}.map-pin.target span{color:#ffe0a2}
+.map-home{position:absolute;transform:translate(-50%,-40%);display:grid;justify-items:center;color:#e2ebd8;text-shadow:0 1px 3px #111}.map-home>span{width:24px;height:24px;border-radius:4px}
+.map-filters{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}.map-filters button{border:1px solid var(--line);border-radius:15px;background:#17221e;padding:5px 10px;font-size:12px}.map-filters [aria-pressed=true]{color:#2c2b21;background:#dac394;border-color:#e6c891}
+.route-sheet{border-top:1px solid var(--line);padding-top:10px}.route-sheet h2{font-size:23px;margin:2px 0 3px}.route-sheet p{color:#becbc1;font-size:14px}.route-kicker{color:#d7c299;font-size:12px}
+.route-facts{display:flex;gap:8px 18px;flex-wrap:wrap;margin:11px 0}.route-facts span{font-size:12px;color:var(--muted)}.route-facts b{color:var(--text);margin-left:3px}
+.bleed-card{margin:12px 0;padding:12px;border:1px solid #75524a;border-left:3px solid #d38c76;border-radius:5px;background:#302321}.bleed-card h3{margin:0}.bleed-card p{margin:5px 0 9px;font-size:13px}.wounds{border-color:#79584a;background:#2c2420}
+.sweep{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:7px 0 13px}.sweep strong{margin-left:auto;color:#e3c88a}.sweep progress{flex-basis:100%;width:100%;height:6px;accent-color:#cdb475}
+@media(max-width:440px){.map-pin:not(.target) span{display:none}.map-pin{width:36px;height:36px}.district-map{height:250px}.map-filters button{padding:5px 8px}}
+</style></head><body><main id="app"><header><div><div class="logo">VITALS<span style="color:var(--green)">+</span></div><div class="sub">survival system / 0.0.6</div></div><div class="chip" id="clock"></div></header><div id="notice" class="notice" role="status" hidden></div><div id="screen"></div><div class="footer" id="saveinfo"></div></main><nav id="nav" aria-label="Разделы"></nav><div id="confirm" class="dialog" hidden><div class="panel"><h2>Начать новую игру?</h2><p class="muted">Текущее сохранение будет заменено.</p><button class="action danger" data-action="reset">Начать заново</button><button class="action secondary" data-action="cancel">Отмена</button></div></div>
 <script>
 'use strict';
 const tg=window.Telegram?.WebApp; try{tg?.ready();tg?.expand();tg?.setHeaderColor('#0e1415');tg?.setBackgroundColor('#0e1415')}catch(e){}
@@ -101,6 +115,21 @@ const MODULES = {
 const WEATHER = {
   clear:{name:'Ясно',icon:'☀'},rain:{name:'Дождь',icon:'☂'},fog:{name:'Туман',icon:'≋'},
   snow:{name:'Снег',icon:'❄'},heat:{name:'Жара',icon:'☀'}
+};
+Object.assign(GEAR, {
+  bandage:{name:'Бинт',icon:'🩹',size:[1,1],use:'Перевязка выбранной зоны на карте тела'},
+  tourniquet:{name:'Жгут',icon:'➰',size:[1,1],use:'Первый этап помощи при сильном игровом кровотечении'},
+  medstock:{name:'Медкомпоненты',icon:'🧪',size:[1,1],use:'Запас для производства в медотсеке'},
+  juice:{name:'Яблочный сок',icon:'🧃',size:[1,2],use:'Вода +25, сытость +8'},
+  fruit:{name:'Сухофрукты',icon:'🍑',size:[1,1],use:'Сытость +22, энергия +5'},
+  sensor:{name:'Метеодатчик',icon:'🌡️',size:[2,1],use:'Разобрать на 2 провода и 2 материала'}
+});
+Object.assign(STACK,{bandage:4,tourniquet:2,medstock:6,juice:2,fruit:4});
+for(const slot of ['left','right']) SLOTS[slot].accept.push('bandage','tourniquet','juice','fruit');
+const MED_RECIPES={
+  bandage:{name:'Изготовить бинт',cost:{cloth:1},gain:{bandage:1}},
+  tourniquet:{name:'Изготовить жгут',cost:{medstock:2},gain:{tourniquet:1}},
+  fieldkit:{name:'Разобрать набор восстановления',cost:{kit:1},gain:{bandage:1,tourniquet:1}}
 };
 const ITEMS = Object.fromEntries(Object.entries(GEAR).map(([id,g]) => [id, [g.name,g.icon]]));
 const POOLS = {
@@ -156,7 +185,7 @@ const INJURIES = {
 const SYSTEMIC = {
   weakness: {name: 'Общая слабость', hours: 6, severity: 'Лёгкая', effect: 'Каждый игровой час расходуется ещё 1 энергия.'},
   cold: {name: 'Простуда', hours: 12, severity: 'Средняя', effect: 'В вылазке теряются ещё 2 энергии в час. На отдыхе восстанавливается на 2 энергии в час меньше.'},
-  stomach: {name: 'Кишечное расстройство', hours: 8, severity: 'Средняя', effect: 'Запас воды дополнительно снижается на 2 за каждый игровой час.'}
+  stomach: {name: 'Кишечное расстройство', hours: 8, severity: 'Средняя', effect: 'Запас воды дополнительно снижается на 1,4 за каждый игровой час.'}
 };
 const HAZARDS = {
   clinic: {injuries:['scratch','cut'], diseases:['weakness','cold']},
@@ -169,7 +198,12 @@ const HAZARDS = {
 };
 INJURIES.gunshot={name:'Огнестрельное ранение',hours:16,severity:'Тяжёлая',effect:'Зона теряет 2 HP в игровой час до первого ухода. Восстановление занимает 16 ч.'};
 // Each risky route has a visible payoff and an alternative. All effects use game stats.
+INJURIES.cut.effect='Новый порез вызывает слабое кровотечение зоны.';
+INJURIES.gunshot.effect='Новая травма вызывает сильное кровотечение зоны.';
+INJURIES.deepcut={name:'Глубокая рана',hours:14,severity:'Тяжёлая',effect:'При получении травмы появляется сильное кровотечение.'};
 const HARM_EVENTS = {
+  ramp:['Сломанный помост','Часть настила просела. За разрывом лежит закрытый грузовой ящик.',
+    'Забрать груз','deepcut','r_shin','toolbox','Обойти помост'],
   glass:['Разбитая витрина','Под рамой лежит пакет с припасами. Кромка стекла выступает в проход.',
     'Достать пакет','cut','r_hand','food','Пройти через соседний отдел'],
   ice:['Скользкие ступени','На площадке остался термос. Ступени под ногами скользят.',
@@ -207,6 +241,36 @@ const SITE_HAZARDS = {
   tower:['ice','gravel','gunfire','metal'],depot:['pipe','crossing','hatch','metal'],
   camp:['thorns','splinter','ice','gravel']
 };
+Object.assign(POOLS,{
+  dock:['parts','tape','toolbox','wire','water','juice'],
+  harvest:['fruit','juice','food','water','fruit','thermos'],
+  treatment:['bandage','medstock','tourniquet','kit','bandage','medstock'],
+  instruments:['sensor','wire','battery','lamp','sensor']
+});
+POOLS.aid.push('bandage','bandage','tourniquet','medstock');
+POOLS.pantry.push('juice','fruit');
+Object.assign(LOC,{
+  port:{name:'Речной порт',time:2,climate:'wind',desc:'У причалов остались ремонтные грузы. В диспетчерской можно найти питьё.',events:['rain','cart','crates','signal'],bins:[['Грузовой причал','dock'],['Диспетчерская','pantry'],['Ремонтный бокс','tools']]},
+  greenhouse:{name:'Тепличный комплекс',time:2,climate:'hot',desc:'В тёплых павильонах хранятся запасы фруктов, сока и питьевой воды.',events:['canteen','bench','dust','shelf'],bins:[['Фруктовый павильон','harvest'],['Холодная кладовая','harvest'],['Шкаф агронома','personal']]},
+  sanatorium:{name:'Санаторий',time:3,climate:'mild',desc:'В процедурном корпусе остались бинты, жгуты и компоненты для медотсека.',events:['dust','bench','echo','shelf'],bins:[['Процедурный кабинет','treatment'],['Ящик снабжения','treatment'],['Буфет','pantry']]},
+  weatherstation:{name:'Метеостанция',time:3,climate:'cold',desc:'На продуваемом плато стоят приборные стойки. Датчики можно разобрать в убежище.',events:['rain','signal','crates','bench'],bins:[['Приборная стойка','instruments'],['Радиорубка','signal'],['Бытовка','personal']]}
+});
+Object.assign(HAZARDS,{
+  port:{diseases:['cold','weakness']},greenhouse:{diseases:['weakness','stomach']},
+  sanatorium:{diseases:['cold','weakness']},weatherstation:{diseases:['cold','weakness']}
+});
+Object.assign(SITE_HAZARDS,{
+  port:['ramp','metal','glass','hatch','gunfire'],greenhouse:['glass','thorns','pipe','splinter'],
+  sanatorium:['glass','beam','stairs','splinter'],weatherstation:['ice','gravel','metal','hatch']
+});
+// Position, loot category and short field notation for the district map.
+const MAP_SITES={
+  yard:[44,51,'supplies','Двор'],store:[30,68,'supplies','Магазин'],warehouse:[57,67,'tech','Склад'],
+  clinic:[27,43,'medical','Амбулатория'],tower:[67,19,'tech','Вышка'],depot:[59,42,'tech','Депо'],
+  camp:[16,21,'supplies','Турбаза'],port:[77,81,'tech','Порт'],greenhouse:[10,75,'supplies','Теплицы'],
+  sanatorium:[39,16,'medical','Санаторий'],weatherstation:[87,32,'tech','Метеостанция']
+};
+const MAP_GROUPS={all:'Все',supplies:'Провизия',medical:'Медицина',tech:'Техника'};
 for(const [id,more] of Object.entries(SITE_HAZARDS)) LOC[id].events.push(...more);
 POOLS.tools.push('wire','battery','parts','boots');
 POOLS.personal.push('cloth','battery','lamp');
@@ -217,7 +281,8 @@ const KEYS = Object.keys(PARTS);
 const limbs = KEYS.filter(part => part.startsWith('l_') || part.startsWith('r_'));
 const playerId = tg?.initDataUnsafe?.user?.id || 'guest';
 const V4_SAVE='vitals.game.v004.'+playerId;
-const SAVE='vitals.game.v005.'+playerId;
+const V5_SAVE='vitals.game.v005.'+playerId;
+const SAVE='vitals.game.v006.'+playerId;
 const V3_SAVE = 'vitals.game.v003.' + playerId;
 const OLD_SAVE = 'vitals.game.v002.' + playerId;
 const clamp = value => Math.max(0, Math.min(100, value));
@@ -227,11 +292,11 @@ const freshBase = () => ({
   version: 4, temp: 36.6, stress: 10, fatigue: 15, raid: null, hour: 8, food: 85, water: 90, energy: 75,
   body: Object.fromEntries(KEYS.map(p => [p, 100])),
   conditions: Object.fromEntries(KEYS.map(p => [p, []])), diseases: [],
-  inventory: Object.fromEntries(Object.keys(GEAR).map(k=>[k,['food','water','kit'].includes(k)?2:0])),
+  inventory: Object.fromEntries(Object.keys(GEAR).map(k=>[k,['food','water','kit'].includes(k)?1:0])),
   log: [{time: 'День 1 · 08:00', text: 'Вы добрались до убежища.'}], active: true, trips: 0
 });
 
-const fresh=()=>initNewSystems(freshBase(),true);
+const fresh=()=>initNewSystems(freshBase());
 function stashRows(game) { return 4+2*(game.home.storage-1); }
 function emptyCounts() { return Object.fromEntries(Object.keys(GEAR).map(k=>[k,0])); }
 function totalBoxes(boxes) {
@@ -288,10 +353,9 @@ function receive(game,counts,reserve) {
   }
   game.inventory=totalBoxes(game.boxes);
 }
-function initNewSystems(game,starter) {
+function initNewSystems(game) {
   const stock={...game.inventory};
-  if(starter) Object.assign(stock,{parts:5,cloth:3,battery:1,wire:1});
-  Object.assign(game,{version:5,home:{storage:1,bench:1,bed:1,wear:100},
+  Object.assign(game,{version:6,bleeds:{},home:{storage:1,bench:1,bed:1,wear:100},
     seed:rand(1,1000000),boxes:[],incoming:{},reserve:{},readyPack:[],
     outfit:Object.fromEntries(Object.keys(SLOTS).map(k=>[k,null])),
     medicine:{xp:0,checkedOn:-1,report:''}});
@@ -375,7 +439,7 @@ function kitCount() {
   return ['left','right'].filter(k=>s.outfit[k]==='kit').length+s.raid.items.filter(it=>it.pos&&it.kind==='kit').length;
 }
 function consumeItem(id) {
-  const amounts={water:{water:40},food:{food:35},snack:{food:15,energy:8},thermos:{water:20}};
+  const amounts={juice:{water:25,food:8},fruit:{food:22,energy:5},water:{water:40},food:{food:35},snack:{food:15,energy:8},thermos:{water:20}};
   if(Object.hasOwn(amounts,id)) {
     const gains=amounts[id];
     if(!Object.keys(gains).some(k=>s[k]<100) && !(id==='thermos'&&s.temp<36.6)){notice='Показатели уже в норме.';return;}
@@ -384,8 +448,97 @@ function consumeItem(id) {
     if(id==='thermos'&&s.temp<36.6)s.temp=temperature(Math.min(36.6,s.temp+0.3));
     note('Использовано: '+GEAR[id].name+'.');return;
   }
-  const gains={pouch:{kit:2},tape:{parts:2},radio:{parts:4,wire:1},toolbox:{parts:5}};
+  const gains={sensor:{wire:2,parts:2},pouch:{kit:2},tape:{parts:2},radio:{parts:4,wire:1},toolbox:{parts:5}};
   if(!s.raid && gains[id] && changeStock({[id]:1},gains[id]))note('Разобрано: '+GEAR[id].name+'.');
+}
+function validBleeds(bleeds) {
+  return bleeds && typeof bleeds==='object' && !Array.isArray(bleeds) && Object.entries(bleeds).every(([part,b])=>
+    Object.hasOwn(PARTS,part) && b &&
+    (b.stage==='light' ? Number.isInteger(b.left)&&b.left>=1&&b.left<=5 :
+      (b.stage==='heavy'||b.stage==='secured') && b.left===0));
+}
+function bleedFromInjury(part,injury) {
+  const stage=(injury==='gunshot'||injury==='deepcut')?'heavy':injury==='cut'?'light':null;
+  if(!stage)return;
+  const old=s.bleeds[part];
+  if(stage==='light'&&old&&old.stage!=='light')return;
+  s.bleeds[part]={stage,left:stage==='light'?5:0};
+}
+function bleedingHour(part) {
+  const bleed=s.bleeds[part];
+  if(!bleed||bleed.stage==='secured')return;
+  s.body[part]=clamp(s.body[part]-(bleed.stage==='heavy'?12:10));
+  if(bleed.stage==='light' && --bleed.left===0){
+    delete s.bleeds[part];note(PARTS[part]+' · слабое кровотечение прошло.');
+  }
+}
+function suppliesOnHand(kind) {
+  if(!s.raid)return s.inventory[kind];
+  return ['left','right'].filter(k=>s.outfit[k]===kind).length+s.raid.items.filter(it=>it.pos&&it.kind===kind).length;
+}
+function dressWound(part,kind) {
+  const b=s.bleeds[part];
+  if(!s.active||!b || kind!==(b.stage==='heavy'?'tourniquet':'bandage'))return;
+  if(!spendSupply(kind))return;
+  if(kind==='tourniquet') {
+    b.stage='secured';note(PARTS[part]+' · потеря HP остановлена. Осталась перевязка.');
+  } else {
+    delete s.bleeds[part];note(PARTS[part]+' · повязка наложена.');
+  }
+}
+function medCraft(id) {
+  const recipe=MED_RECIPES[id];
+  if(!recipe||s.raid||!s.active||!changeStock(recipe.cost,recipe.gain))return;
+  tick(1);
+  if(s.active)note('Медотсек · готово: '+suppliesText(recipe.gain)+'.');
+}
+function scaledDrain(value,base) {
+  return clamp(Math.round((value-base*.7)*10)/10);
+}
+function sleep(hours) {
+  if(s.raid||!s.active||!Number.isInteger(hours)||hours<1||hours>12)return;
+  const before={...s.body}, start=s.hour;
+  tick(hours,'rest');
+  if(!s.active)return;
+  const healed=KEYS.filter(k=>s.body[k]>before[k]);
+  const lost=KEYS.filter(k=>s.body[k]<before[k]);
+  const total=healed.reduce((n,k)=>n+s.body[k]-before[k],0);
+  const report=['Сон · '+(s.hour-start)+' ч.'];
+  if(healed.length)report.push('Восстановлено '+total+' HP по зонам: '+healed.map(k=>PARTS[k]).join(', ')+'.');
+  if(lost.length)report.push('Потеря HP: '+lost.map(k=>PARTS[k]+' −'+(before[k]-s.body[k])).join(', ')+'.');
+  if(!healed.length&&!lost.length)report.push('HP зон без изменений.');
+  note(report.join(' '));
+}
+function bleedName(b) {
+  if(b.stage==='light')return 'Слабое кровотечение';
+  return b.stage==='heavy'?'Сильное кровотечение':'Нужна перевязка';
+}
+function bleedCard(part) {
+  const b=s.bleeds[part];if(!b)return '';
+  const item=b.stage==='heavy'?'tourniquet':'bandage', count=suppliesOnHand(item);
+  const text=b.stage==='light'?'−10 HP зоны за игровой час. До остановки: '+b.left+' ч.':
+    b.stage==='heavy'?'−12 HP зоны за игровой час. Этапы помощи: жгут → бинт.':'Жгут уже использован. Потеря HP остановлена, остался бинт.';
+  return `<article class="bleed-card"><div class="sectionline"><h3>${bleedName(b)}</h3><span>${GEAR[item].icon}</span></div>
+    <p>${text}</p>${actionButton('dress:'+part+':'+item,(item==='tourniquet'?'Использовать жгут':'Наложить бинт')+' · '+count+' в наличии','smallbtn',!count||!s.active)}</article>`;
+}
+function bleedLinks() {
+  const affected=Object.entries(s.bleeds);
+  if(!affected.length)return '';
+  return `<aside class="notice wounds"><b>Повреждённые зоны</b><div class="pack-tools">${affected.map(([p,b])=>
+    actionButton('wound:'+p,PARTS[p]+' · '+bleedName(b),'smallbtn')).join('')}</div></aside>`;
+}
+function medicalBay() {
+  return `<section class="panel"><h2>Медотсек</h2>${Object.entries(MED_RECIPES).map(([id,r])=>`<div class="build-row">
+    <div><b>${r.name}</b><p>На выходе: ${suppliesText(r.gain)}</p><small>${payList(r.cost)} · 1 ч</small></div>
+    ${buttonRow('medcraft:'+id,'Собрать',!s.active||!enough(r.cost))}</div>`).join('')}</section>`;
+}
+function sleepPanel() {
+  const until=s.hour+sleepLength;
+  return `<section class="panel"><div class="sectionline"><h2>Сон</h2><span class="capacity">До ${String(until%24).padStart(2,'0')}:00${Math.floor(until/24)>Math.floor(s.hour/24)?' завтра':''}</span></div>
+    <p class="muted">Каждый час сна возвращает по 1 HP повреждённым зонам, если есть сытость и вода. Ожоги и зоны с незавершённой перевязкой восстанавливаются позже.</p>
+    ${Object.keys(s.bleeds).length?'<p class="warning">Во сне время идёт. Проверьте кровотечение на карте тела.</p>':''}
+    <label for="sleep-length">Длительность сна</label><select class="partselect" id="sleep-length">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${sleepLength===i+1?'selected':''}>${i+1} ч</option>`).join('')}</select>
+    ${actionButton('sleep:'+sleepLength,'Спать · '+sleepLength+' ч','action',!s.active)}</section>`;
 }
 function carePower(){return s.medicine.xp>=10?6:s.medicine.xp>=4?5:4;}
 function examine() {
@@ -397,6 +550,8 @@ function examine() {
   cases.sort((a,b)=>priority(b.c)-priority(a.c));
   const today=Math.floor(s.hour/24);
   if(cases.length && s.medicine.checkedOn!==today){s.medicine.xp++;s.medicine.checkedOn=today;}
+  const bleeding=Object.entries(s.bleeds).sort((a,b)=>Number(b[1].stage==='heavy')-Number(a[1].stage==='heavy'))[0];
+  if(bleeding){s.medicine.report=clock()+' · '+PARTS[bleeding[0]]+' · '+bleedName(bleeding[1])+'. См. карту тела.';note(s.medicine.report);return}
   const first=cases[0];
   s.medicine.report=clock()+' · '+(first?'В первую очередь: '+first.name+'. Осталось '+first.c.remaining+' ч, после ухода — '+Math.max(0,first.c.remaining-carePower())+' ч. Активных состояний: '+cases.length+'.':'Повреждений и заболеваний не обнаружено.');
   note(s.medicine.report);
@@ -425,7 +580,7 @@ function environment(site,hour) {
     if(!boots){fx.fatigue=3;fx.details.push('Скользко: усталость +3/ч');}
     else fx.details.push('Ботинки держат сцепление');
   }
-  if(exposed && weather==='heat'){fx.water=2;fx.details.push('Жара: вода −2/ч');}
+  if(exposed && weather==='heat'){fx.water=2;fx.details.push('Жара: вода −1,4/ч');}
   return fx;
 }
 function hazardChoice(id,i) {
@@ -438,7 +593,8 @@ function hazardChoice(id,i) {
     const base=fx.injury==='gunshot'?55:65;
     const night=forecast(s.hour).phase==='Ночь'&&s.outfit.light!=='lamp';
     const chance=Math.min(90,base+(night?15:0)+(s.fatigue>=65?10:0));
-    return [label,'Риск '+chance+'% · '+cost,{...fx,chance}];
+    const bleed=fx.injury==='cut'?' · слабое кровотечение':['deepcut','gunshot'].includes(fx.injury)?' · сильное кровотечение':'';
+    return [label,'Риск '+chance+'% · '+cost+bleed,{...fx,chance}];
   }
   return [label,cost,fx];
 }
@@ -504,7 +660,7 @@ function validHealth(game) {
     && KEYS.every(p => validList(game.conditions[p],INJURIES));
 }
 function validCurrent(game) {
-  return game?.version === 5 && validDepot(game) && validHealth(game) && validRaid(game.raid)
+  return game?.version === 6 && validBleeds(game.bleeds) && validDepot(game) && validHealth(game) && validRaid(game.raid)
     && Number.isFinite(game.temp) && game.temp >= 34.5 && game.temp <= 39.2
     && [game.stress,game.fatigue].every(v=>Number.isInteger(v) && v>=0 && v<=100)
     && Object.keys(GEAR).every(k=>Number.isInteger(game.inventory[k]) && game.inventory[k]>=0);
@@ -512,14 +668,20 @@ function validCurrent(game) {
 function load() {
   const game=readSlot(SAVE);
   if (validCurrent(game)) return game;
+  const previous5=readSlot(V5_SAVE);
+  if(previous5?.version===5) {
+    const upgraded={...previous5,version:6,bleeds:{},inventory:{...emptyCounts(),...previous5.inventory}};
+    if(validCurrent(upgraded))return upgraded;
+  }
   const last=readSlot(V4_SAVE);
-  if(last?.version===4 && validHealth(last) && validRaid(last.raid))return initNewSystems({...freshBase(),...last},false);
+  if(last?.version===4 && validHealth(last) && validRaid(last.raid))return initNewSystems({...freshBase(),...last});
   const previous=readSlot(V3_SAVE);
   const old=previous?.version===3 && validHealth(previous) ? previous : migrate(readSlot(OLD_SAVE));
   if (!old) return fresh();
-  return initNewSystems({...freshBase(),...old},false);
+  return initNewSystems({...freshBase(),...old});
 }
 let s=load(), page=s.raid?'trips':'health', selected='chest', view='front', notice='';
+let sleepLength=4,mapSite='yard',mapGroup='all';
 let stashFocus=null,stashMoving=false,stashTurn=false,activeSlot='light',plannedSite=null,discardKey=null;
 let focusItem=null, turned=false, lastSave=null;
 function save() {
@@ -561,13 +723,17 @@ function finishHour(list, catalog, rate, location) {
 }
 function localHour(part, mode, canHeal) {
   const list = s.conditions[part];
-  if (canHeal && !list.some(c => c.id === 'burn')) s.body[part] = clamp(s.body[part] + 2);
+  const bleeding=s.bleeds[part];
+  bleedingHour(part);
+  if(canHeal && !bleeding && !list.some(c=>c.id==='burn'))s.body[part]=clamp(s.body[part]+1);
   let complication = false;
   for (const c of list) {
-    if (c.id === 'cut' || (c.id === 'scratch' && mode === 'trip')) s.body[part] = clamp(s.body[part] - 1);
-    if (c.id === 'inflammation' || (c.id==='gunshot' && !c.tended)) s.body[part] = clamp(s.body[part] - 2);
+    if (c.id === 'scratch' && mode === 'trip') s.body[part] = clamp(s.body[part] - 1);
+    if (c.id === 'inflammation') s.body[part] = clamp(s.body[part] - 2);
     if (c.id === 'bruise' && mode === 'trip') s.energy = clamp(s.energy - 1);
     if (c.id === 'dirty' && !c.tended && mode === 'trip' && ++c.exposure >= 3) complication = true;
+    if(s.bleeds[part] && ['cut','gunshot','deepcut'].includes(c.id))
+      c.remaining=Math.max(c.remaining,mode==='rest'?3:2);
   }
   const healing = complication ? list.filter(c => c.id !== 'dirty') : list;
   s.conditions[part] = finishHour(healing, INJURIES, mode === 'rest' ? 2 : 1, PARTS[part] + ' · ');
@@ -589,14 +755,14 @@ function tick(hours, mode = 'wait') {
     s.hour++;
     if(s.hour%24===0)s.home.wear=Math.max(0,s.home.wear-12);
     const has = id => s.diseases.some(c => c.id === id);
-    s.food = clamp(s.food - 3);
-    s.water = clamp(s.water - 4 - (has('stomach') ? 2 : 0));
+    s.food = scaledDrain(s.food,3);
+    s.water = scaledDrain(s.water,4+(has('stomach')?2:0));
     const coldCost = has('cold') && mode !== 'wait' ? 2 : 0;
     s.energy = clamp(s.energy + (rest ? 9+2*(s.home.bed-1)-(s.home.wear<40?3:0) : -4) - coldCost - (has('weakness') ? 1 : 0));
     vitalHour(mode);
     for (const part of KEYS) {
       if (!s.food || !s.water) s.body[part] = clamp(s.body[part] - 2);
-      localHour(part, mode, rest && s.food > 20 && s.water > 20);
+      localHour(part, mode, rest && s.food > 0 && s.water > 0);
     }
     s.diseases = finishHour(s.diseases, SYSTEMIC, rest ? 2 : 1, '');
     checkEnd();
@@ -612,7 +778,7 @@ function temperature(value) {
 function symptoms() {
   const list = [];
   if (s.temp < 36) list.push('Озноб · дополнительно −2 энергии в час');
-  if (s.temp >= 37.6) list.push('Жар · дополнительно −2 воды в час');
+  if (s.temp >= 37.6) list.push('Жар · дополнительно −1,4 воды в час');
   if (s.stress >= 65) list.push('Дрожь в руках · обыск длится на час дольше');
   if (s.fatigue >= 65) list.push('Тяжесть в ногах · в вылазке дополнительно −2 энергии в час');
   return list;
@@ -623,7 +789,7 @@ function vitalHour(mode) {
   const climate = outside && s.raid ? CLIMATE[LOC[s.raid.site].climate] : CLIMATE.mild;
   const weather=outside && s.raid ? environment(s.raid.site,s.hour-1) : null;
   if(weather){
-    s.water=clamp(s.water-weather.water);
+    s.water=scaledDrain(s.water,weather.water);
     s.stress=clamp(s.stress+weather.stress);s.fatigue=clamp(s.fatigue+weather.fatigue);
   }
   const target = climate.body + (weather?.cold||0) + (s.diseases.some(c=>c.id === 'cold') ? 1.1 : 0);
@@ -631,7 +797,7 @@ function vitalHour(mode) {
   s.fatigue = clamp(s.fatigue + (rest ? -11 : outside ? 7 : 1));
   s.stress = clamp(s.stress + (rest ? -8 : outside ? 4 : -3));
   if (s.temp < 36) s.energy = clamp(s.energy - 2);
-  if (s.temp >= 37.6) s.water = clamp(s.water - 2);
+  if (s.temp >= 37.6) s.water = scaledDrain(s.water,2);
   if (outside && s.fatigue >= 65) s.energy = clamp(s.energy - 2);
 }
 function dimensions(kind, rotated) {
@@ -717,6 +883,7 @@ function resolveEvent(id, choiceIndex) {
   const injured=fx.injury && (!fx.chance || Math.random()*100<fx.chance);
   if (injured) {
     addCondition(s.conditions[fx.part],fx.injury,INJURIES);
+    bleedFromInjury(fx.part,fx.injury);
     s.body[fx.part] = clamp(s.body[fx.part] - (fx.injury==='gunshot'?28:12));
   }
   if (fx.disease) addCondition(s.diseases,fx.disease,SYSTEMIC);
@@ -771,13 +938,13 @@ function extractRaid() {
 }
 
 function restore() {
-  if(s.body[selected]>=100 || !spendSupply('kit'))return;
+  if(s.bleeds[selected] || s.body[selected]>=100 || !spendSupply('kit'))return;
   s.body[selected] = clamp(s.body[selected] + 30);
   note('Восстановление зоны: ' + PARTS[selected]);
 }
 function tend(scope, id) {
   const systemic = scope === 'system';
-  if (!s.active || !kitCount() || (!systemic && !KEYS.includes(scope))) return;
+  if (!s.active || s.bleeds[scope] || !kitCount() || (!systemic && !KEYS.includes(scope))) return;
   const list = systemic ? s.diseases : s.conditions[scope];
   const index = list.findIndex(c => c.id === id);
   if (index < 0) return;
@@ -802,12 +969,12 @@ const disabled=cond=>cond?' disabled':'';
 // Stylized original anatomical map: front and rear views. All 17 zones selectable.
 const paths={head:'M147 20 Q160 8 173 20 Q182 28 179 48 L174 57 Q160 70 146 57 L141 48 Q138 28 147 20Z',neck:'M150 60 Q160 65 170 60 L173 78 Q160 84 147 78Z',chest:'M146 80 Q160 85 174 80 L188 88 L184 119 L175 137 L145 137 L136 119 L132 88Z',abdomen:'M145 140 L175 140 L181 163 Q178 181 160 185 Q142 181 139 163Z',back:'M146 80 Q160 85 174 80 L188 88 L184 119 L181 163 Q178 181 160 185 Q142 181 139 163 L136 119 L132 88Z',r_upper:'M130 88 Q118 88 113 99 L102 132 L118 140 L135 112Z',l_upper:'M190 88 Q202 88 207 99 L218 132 L202 140 L185 112Z',r_fore:'M101 135 L117 143 L104 178 L96 187 L84 181 L89 161Z',l_fore:'M219 135 L203 143 L216 178 L224 187 L236 181 L231 161Z',r_hand:'M84 184 L95 190 L90 205 L86 208 L82 203 L77 215 L72 211 L75 199 L70 204 L68 200 L75 189Z',l_hand:'M236 184 L225 190 L230 205 L234 208 L238 203 L243 215 L248 211 L245 199 L250 204 L252 200 L245 189Z',r_thigh:'M139 171 Q145 185 157 188 L154 230 L148 254 L129 252 L125 226 L127 190Z',l_thigh:'M181 171 Q175 185 163 188 L166 230 L172 254 L191 252 L195 226 L193 190Z',r_shin:'M129 255 L148 257 L145 283 L139 314 L124 314 L123 286Z',l_shin:'M191 255 L172 257 L175 283 L181 314 L196 314 L197 286Z',r_foot:'M124 317 L139 317 L141 329 L135 336 L111 336 Q106 332 114 325Z',l_foot:'M196 317 L181 317 L179 329 L185 336 L209 336 Q214 332 206 325Z'};
 const labels=[['head',9,23,142,36,'ГОЛОВА'],['neck',220,62,171,71,'ШЕЯ'],['chest',6,83,137,103,'ГРУДЬ'],['abdomen',221,119,178,151,'ЖИВОТ'],['r_upper',5,119,112,118,'ПЛЕЧО'],['l_upper',242,91,204,117,'ПЛЕЧО'],['r_fore',5,159,92,163,'ПРЕДПЛ.'],['l_fore',249,154,229,166,'ПРЕДПЛ.'],['r_hand',5,203,75,201,'КИСТЬ'],['l_hand',253,202,245,200,'КИСТЬ'],['r_thigh',14,239,130,220,'БЕДРО'],['l_thigh',247,238,191,220,'БЕДРО'],['r_shin',10,282,125,280,'ГОЛЕНЬ'],['l_shin',247,281,194,280,'ГОЛЕНЬ'],['r_foot',12,326,113,329,'СТОПА'],['l_foot',245,326,207,329,'СТОПА']];
-function visual(){let back=view==='back';const map=k=>back?(k.startsWith('r_')?'l_'+k.slice(2):k.startsWith('l_')?'r_'+k.slice(2):k):k;let svg='<svg viewBox="0 0 320 350" aria-label="Интерактивная схема тела"><path d="M160 4V345" stroke="#718b7833" stroke-dasharray="3 5"/>';for(const [k,d] of Object.entries(paths)){if(back?['chest','abdomen'].includes(k):k==='back')continue;const p=map(k);svg+=`<path class="zone ${selected===p?'sel':''}" d="${d}" fill="${fill(s.body[p])}" tabindex="0" role="button" aria-label="${PARTS[p]}, ${s.body[p]} процентов, состояний: ${s.conditions[p].length}" data-part="${p}"><title>${PARTS[p]}: ${s.body[p]}%</title></path>`}for(const [k,x,y,a,b,title] of labels){if(back&&k==='abdomen')continue;const p=back&&k==='chest'?'back':map(k), name=back&&k==='chest'?'СПИНА':title;svg+=`<path class="leader" d="M${a} ${b} L${x<100?x+55:x} ${y+8}"/>${s.conditions[p].length ? `<circle cx="${a}" cy="${b}" r="3" fill="#ffcb78" stroke="#352d20" stroke-width="1" pointer-events="none"/>` : ''}<text class="label" x="${x}" y="${y}">${name}</text><text class="value" x="${x}" y="${y+13}" fill="${color(s.body[p])}">${s.body[p]}%</text>`}return svg+'</svg>'}
-function stat(title,v){return `<div class="stat"><div class="eyebrow">${title}</div><b style="color:${color(v)}">${v}%</b>${bar(v)}</div>`}
+function visual(){let back=view==='back';const map=k=>back?(k.startsWith('r_')?'l_'+k.slice(2):k.startsWith('l_')?'r_'+k.slice(2):k):k;let svg='<svg viewBox="0 0 320 350" aria-label="Интерактивная схема тела"><path d="M160 4V345" stroke="#718b7833" stroke-dasharray="3 5"/>';for(const [k,d] of Object.entries(paths)){if(back?['chest','abdomen'].includes(k):k==='back')continue;const p=map(k);svg+=`<path class="zone ${selected===p?'sel':''}" d="${d}" fill="${fill(s.body[p])}" tabindex="0" role="button" aria-label="${PARTS[p]}, ${s.body[p]} процентов, состояний: ${s.conditions[p].length+(s.bleeds[p]?1:0)}" data-part="${p}"><title>${PARTS[p]}: ${s.body[p]}%</title></path>`}for(const [k,x,y,a,b,title] of labels){if(back&&k==='abdomen')continue;const p=back&&k==='chest'?'back':map(k), name=back&&k==='chest'?'СПИНА':title;svg+=`<path class="leader" d="M${a} ${b} L${x<100?x+55:x} ${y+8}"/>${s.conditions[p].length || s.bleeds[p] ? `<circle cx="${a}" cy="${b}" r="3" fill="${s.bleeds[p]?'#fb937d':'#ffcb78'}" stroke="#352d20" stroke-width="1" pointer-events="none"/>` : ''}<text class="label" x="${x}" y="${y}">${name}</text><text class="value" x="${x}" y="${y+13}" fill="${color(s.body[p])}">${s.body[p]}%</text>`}return svg+'</svg>'}
+function stat(title,v){return `<div class="stat"><div class="eyebrow">${title}</div><b style="color:${color(v)}">${v.toLocaleString('ru-RU',{maximumFractionDigits:1})}%</b>${bar(v)}</div>`}
 function conditionCard(c, scope) {
   const definition = (scope === 'system' ? SYSTEMIC : INJURIES)[c.id];
   let effect = definition.effect;
-  if(c.id==='gunshot' && c.tended)effect='Уход оказан. Почасовая потеря HP остановлена.';
+
   if (c.id === 'dirty') {
     effect = c.tended ? 'Ссадина обработана. Риск воспаления снят.'
       : `До воспаления осталось ${3 - c.exposure} ч в вылазках. Уход снимает этот риск.`;
@@ -819,18 +986,18 @@ function conditionCard(c, scope) {
     <p>${effect}</p>
     <div class="case-recovery"><span>До восстановления</span><strong>${c.remaining} ч</strong></div>
     <div class="case-track" aria-hidden="true"><i style="width:${Math.min(100, 100*c.remaining/definition.hours)}%"></i></div>
-    <button class="smallbtn" data-action="tend:${scope}:${c.id}"${disabled(!s.active || !kitCount())}>
+    <button class="smallbtn" data-action="tend:${scope}:${c.id}"${disabled(!s.active || !!s.bleeds[scope] || !kitCount())}>
       Уход · −${Math.min(c.remaining, carePower())} ч · 1 набор
     </button>
   </article>`;
 }
 function health() {
   const value = s.body[selected];
-  const affected = KEYS.filter(part => s.conditions[part].length);
+  const affected = KEYS.filter(part => s.conditions[part].length || s.bleeds[part]);
   const needsAttention = affected.length > 0 || s.diseases.length > 0 || hp() < 90 || symptoms().length > 0;
   const local = s.conditions[selected];
   const kits = (s.raid?'Наборов с собой: ':'Наборов в схроне: ')+kitCount();
-  return `<div class="panel">
+  return `${bleedLinks()}<div class="panel">
     <div class="summary"><div><div class="eyebrow">Общее состояние</div>
       <div class="big" style="color:${color(hp())}">${hp()}<span style="font-size:20px">%</span></div></div>
       <div class="status" style="color:${needsAttention?'var(--amber)':'var(--green)'}">● ${needsAttention?'Требуется внимание':'Стабильно'}
@@ -845,14 +1012,14 @@ function health() {
       ${[[100,'Норма'],[75,'Снижено'],[45,'Нарушение'],[15,'Критично']].map(([n,t])=>`<span><i class="dot" style="background:${color(n)}"></i>${t}</span>`).join('')}
       ${affected.length?'<span><i class="case-marker"></i>Есть травма</span>':''}
     </div>
-    ${affected.length ? `<div class="case-links">${affected.map(p=>`<button data-part="${p}" aria-pressed="${selected===p}">${PARTS[p]} · ${s.conditions[p].length}</button>`).join('')}</div>` : ''}
+    ${affected.length ? `<div class="case-links">${affected.map(p=>`<button data-part="${p}" aria-pressed="${selected===p}">${PARTS[p]} · ${s.conditions[p].length+(s.bleeds[p]?1:0)}</button>`).join('')}</div>` : ''}
     <select aria-label="Часть тела" class="partselect" id="partselect">
       ${KEYS.map(p=>`<option value="${p}" ${p===selected?'selected':''}>${PARTS[p]} — ${s.body[p]}%</option>`).join('')}
     </select>
     <div class="detail" id="part-detail"><div class="sectionline"><h2>${PARTS[selected]}</h2><b style="color:${color(value)}">${value}/100</b></div>${bar(value)}
-      ${local.length ? local.map(c=>conditionCard(c, selected)).join('') : '<p class="case-empty">Травм не обнаружено</p>'}
+      ${bleedCard(selected)}${local.length ? local.map(c=>conditionCard(c, selected)).join('') : '<p class="case-empty">Травм не обнаружено</p>'}
       <div class="muted">${kits}</div>
-      ${value < 100 ? `<button class="action secondary" data-action="restore"${disabled(!s.active || !kitCount())}>Восстановить +${Math.min(30, 100-value)} HP · 1 набор</button>` : ''}
+      ${value < 100 ? `<button class="action secondary" data-action="restore"${disabled(!s.active || !!s.bleeds[selected] || !kitCount())}>Восстановить +${Math.min(30, 100-value)} HP · 1 набор</button>` : ''}
     </div>
   </div>
   <div class="panel">
@@ -870,13 +1037,46 @@ function bodyReadings() {
 function actionButton(action,label,cls='smallbtn',off=false) {
   return `<button class="${cls}" data-action="${action}"${disabled(off)}>${label}</button>`;
 }
+function routeMap(sites,id) {
+  const [x,y]=MAP_SITES[id], path=`M470 272 L466 242 L${(x*10+466)/2} ${(y*3.2+242)/2-12} L${x*10} ${y*3.2}`;
+  const geo=`<svg viewBox="0 0 1000 320" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <pattern id="field-grid" width="40" height="32" patternUnits="userSpaceOnUse"><path d="M40 0H0V32" fill="none" stroke="#688274" stroke-width=".65" opacity=".52"/></pattern>
+      <pattern id="forest" width="21" height="14" patternUnits="userSpaceOnUse"><path d="m3 11 4-6 4 6m5-6 2-3 2 3" fill="none" stroke="#667b60" opacity=".52"/></pattern>
+      <pattern id="blocks" width="35" height="25" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><path d="M4 3h16v6H4zM10 12h16v7H10z" fill="#445149" stroke="#70806b" stroke-width=".7"/></pattern>
+    </defs>
+    <rect width="1000" height="320" fill="#25342e"/>
+    <path d="M0 0h425l-61 84-87 26-75 63-148-6L0 190ZM630 0h370v106l-128 24-89-25-57-40-105-24Z" fill="url(#forest)"/>
+    <path d="M152 132l175-59 115 24 99 104-90 44-161-10-134-29ZM534 118l96-24 106 40-28 78-110 8Z" fill="url(#blocks)"/>
+    <g fill="none" stroke="#536952" stroke-width="1.5" opacity=".8"><path d="M0 62Q105 80 152 39T346 0M0 78Q108 96 165 51T376 0M0 93Q110 111 173 64T396 5M0 110Q111 126 186 74T412 16M650 0q83 45 178 23t172-6M665 6q78 47 170 29t165-8M680 17q82 47 160 30t160-4"/></g>
+    <path d="M949 -8C924 67 798 92 827 145S858 206 773 234 756 280 722 333" fill="none" stroke="#435e5b" stroke-width="48"/>
+    <path d="M949 -8C924 67 798 92 827 145S858 206 773 234 756 280 722 333" fill="none" stroke="#2e4a4b" stroke-width="42"/>
+    <g fill="none" stroke-linecap="round"><path d="M-20 247 225 201 408 162 549 111 749 87 1010 42M328 -10 362 74 402 162 470 272 513 334M111 14 178 107 225 201 231 320" stroke="#758072" stroke-width="7"/>
+    <path d="M-20 247 225 201 408 162 549 111 749 87 1010 42M328 -10 362 74 402 162 470 272 513 334M111 14 178 107 225 201 231 320" stroke="#343f37" stroke-width="4"/>
+    <path d="M-10 284 238 250 446 201 598 177 753 166 1008 177" stroke="#798176" stroke-width="4" stroke-dasharray="3 4"/></g>
+    <rect width="1000" height="320" fill="url(#field-grid)"/>
+    <path d="${path}" fill="none" stroke="#17231c" stroke-width="7"/><path d="${path}" fill="none" stroke="#f6cf84" stroke-width="3" stroke-dasharray="6 4"/>
+    </svg>`;
+  return `<div class="district-map">${geo}<span class="map-north" aria-hidden="true">↑ С</span>
+    <span class="map-home" style="left:47%;top:85%"><span>⌂</span>Убежище</span>
+    ${sites.map(k=>{
+      const [cx,cy,group,short]=MAP_SITES[k], selected=k===id;
+      const icon={medical:'✚',tech:'⚙',supplies:'▤'}[group];
+      return `<button class="map-pin ${selected?'target':''}" style="left:${cx}%;top:${cy}%" data-action="map-site:${k}"
+        aria-label="${LOC[k].name}" aria-pressed="${selected}" title="${LOC[k].name}"><i aria-hidden="true">${icon}</i><span>${short}</span></button>`;
+    }).join('')}</div>`;
+}
 function routeList() {
   if(plannedSite)return prepScreen();
-  return `<section class="panel"><div class="eyebrow">04 / expedition</div><h1>Вылазки</h1>
-    <p class="muted">Выберите маршрут. На месте можно обыскать три контейнера. Обратная дорога займёт 1 ч.</p>
-    ${s.energy < 15?'<p class="warning">Для выхода нужно 15 энергии. Восстановите силы в убежище.</p>':''}
-    <div class="routes">${Object.entries(LOC).map(([id,l])=>`<article class="route"><div class="route-meta">${CLIMATE[l.climate].name} · путь ${tripHours(l)} ч</div><h2>${l.name}</h2>
-      <p>${l.desc}</p>${actionButton('prep:'+id,'Собраться','smallbtn',!s.active)}</article>`).join('')}</div></section>`;
+  const sites=Object.keys(MAP_SITES).filter(k=>mapGroup==='all'||MAP_SITES[k][2]===mapGroup);
+  const id=sites.includes(mapSite)?mapSite:sites[0], location=LOC[id];
+  return `<section class="panel map-board"><div class="sectionline"><h1>Карта вылазок</h1><span class="capacity">${sites.length} из ${Object.keys(LOC).length}</span></div>
+    <div class="map-filters" aria-label="Основная добыча">${Object.entries(MAP_GROUPS).map(([k,name])=>`<button data-action="map-group:${k}" aria-pressed="${mapGroup===k}">${name}</button>`).join('')}</div>
+    ${routeMap(sites,id)}
+    <label class="muted" for="map-picker">Пункт назначения</label><select class="partselect" id="map-picker">${sites.map(k=>`<option value="${k}" ${k===id?'selected':''}>${LOC[k].name}</option>`).join('')}</select>
+    <div class="route-sheet"><div class="route-kicker">${MAP_GROUPS[MAP_SITES[id][2]]} · ${CLIMATE[location.climate].name}</div>
+    <h2>${location.name}</h2><p>${location.desc}</p><div class="route-facts"><span>Путь туда <b>${tripHours(location)} ч</b></span><span>Назад <b>1 ч</b></span><span>Точки обыска <b>${location.bins.length}</b></span></div>
+    ${weatherCard(id,s.hour+tripHours(location))}${actionButton('prep:'+id,'Собраться в вылазку','action',!s.active)}</div></section>`;
 }
 function encounter(raid) {
   if (!raid.event) return '';
@@ -939,8 +1139,8 @@ function packView(raid) {
 function trips() {
   if (!s.raid) return routeList();
   const raid = s.raid, site = LOC[raid.site];
-  return `<div class="panel"><div class="eyebrow">Вылазка · ${CLIMATE[site.climate].name}</div><div class="sectionline"><h1>${site.name}</h1><span class="chip">Энергия ${s.energy}%</span></div>
-    ${weatherCard(raid.site,s.hour)}${bodyReadings()}${fieldSupplies()}</div>${encounter(raid)}${containerView(raid)}${packView(raid)}
+  return `<div class="panel"><div class="route-kicker">На маршруте · ${CLIMATE[site.climate].name}</div><div class="sectionline"><h1>${site.name}</h1><span class="chip">Энергия ${s.energy}%</span></div>
+    <div class="sweep"><span>Осмотрено отсеков</span><strong>${raid.searches} / ${site.bins.length*3}</strong><progress aria-label="Осмотрено отсеков" value="${raid.searches}" max="${site.bins.length*3}"></progress></div>${weatherCard(raid.site,s.hour)}${bodyReadings()}${fieldSupplies()}</div>${bleedLinks()}${encounter(raid)}${containerView(raid)}${packView(raid)}
     <div class="panel"><h2>Возвращение</h2><p class="muted">В убежище попадёт только содержимое рюкзака.</p>
     ${actionButton('extract','Вернуться с добычей · 1 ч','action')}</div>`;
 }
@@ -962,7 +1162,7 @@ function slotTile(key,field) {
   return `<button class="equip-slot ${key===activeSlot?'chosen':''} ${g?'filled':''}" data-action="slot:${key}" aria-pressed="${key===activeSlot}">${inner}</button>`;
 }
 function fieldSupplies() {
-  const ids=['water','food','snack','thermos'].filter(k=>fieldSource(k));
+  const ids=['water','food','snack','thermos','fruit','juice'].filter(k=>fieldSource(k));
   const meds=kitCount();
   return `<div class="pack-tools">${ids.map(k=>buttonRow('field:'+k,'Использовать · '+GEAR[k].name)).join('')}
     ${meds?'<button class="smallbtn" data-page="health">К травмам · наборы ×'+meds+'</button>':''}</div>`;
@@ -1022,8 +1222,8 @@ function stashScreen() {
     if(!stashMoving){
       tools+=buttonRow('pack:'+id,'В рейдовый рюкзак');
       for(const [key,def] of Object.entries(SLOTS))if(def.accept.includes(id))tools+=buttonRow('equip:'+key+':'+id,def.name,s.outfit[key]===id);
-      if(['food','water','snack','thermos','pouch','radio','tape','toolbox'].includes(id))tools+=buttonRow('use:'+id,['pouch','radio','tape','toolbox'].includes(id)?'Разобрать':'Использовать');
-      if(id==='kit')tools+='<button class="smallbtn" data-page="health">К карте тела</button>';
+      if(['food','water','snack','thermos','fruit','juice','pouch','radio','tape','sensor','toolbox'].includes(id))tools+=buttonRow('use:'+id,['pouch','radio','tape','sensor','toolbox'].includes(id)?'Разобрать':'Использовать');
+      if(['kit','bandage','tourniquet'].includes(id))tools+='<button class="smallbtn" data-page="health">К карте тела</button>';
     }
     detail=`<div class="pack-focus"><b>${g.name} ×${selected.n}</b><p class="muted">${stashMoving?'Выберите клетку для левого верхнего угла · '+dimensions(id,stashTurn).join('×'):g.use}</p><div class="pack-tools">${tools}</div></div>`;
   }
@@ -1052,6 +1252,12 @@ function medPanel() {
 function homeCommand(cmd,args) {
   const [id,other]=args;
   switch(cmd){
+    case 'map-group':if(Object.hasOwn(MAP_GROUPS,id)){
+      mapGroup=id;
+      if(id!=='all' && MAP_SITES[mapSite][2]!==id)mapSite=Object.keys(MAP_SITES).find(k=>MAP_SITES[k][2]===id);
+    }break;
+    case 'map-site':if(Object.hasOwn(MAP_SITES,id))mapSite=id;break;
+    case 'medcraft':medCraft(id);break;
     case 'prep': if(Object.hasOwn(LOC,id)){plannedSite=id;page='trips';window.scrollTo(0,0);}break;
     case 'routes':plannedSite=null;break;
     case 'slot':if(SLOTS[id])activeSlot=id;break;
@@ -1108,9 +1314,13 @@ function action(a) {
   notice='';
   const [cmd,...args]=a.split(':');
   if (cmd==='reset') {
-    s=fresh(); clearSelection(); stashFocus=null;stashMoving=false;plannedSite=null;discardKey=null;selected='chest'; view='front'; page='health';
+    s=fresh(); clearSelection(); sleepLength=4;mapGroup='all';mapSite='yard';stashFocus=null;stashMoving=false;plannedSite=null;discardKey=null;selected='chest'; view='front'; page='health';
     $('confirm').hidden=true; notice='Новая игра начата.';
   } else if (!s.active) return;
+  else if(cmd==='wound' && KEYS.includes(args[0])){
+    page='health';selected=args[0];if(selected==='back')view='back';if(['chest','abdomen'].includes(selected))view='front';
+  }
+  else if(cmd==='dress')dressWound(args[0],args[1]);
   else if(cmd==='exam')examine();
   else if(cmd==='tend')tend(args[0],args[1]);
   else if(cmd==='restore')restore();
@@ -1120,7 +1330,8 @@ function action(a) {
     switch (cmd) {
       case 'go': startRaid(args[0]); break;
       case 'use': consumeItem(args[0]); break;
-      case 'rest': tick(4,'rest'); if(s.active) note('Вы отдохнули 4 часа.'); break;
+      case 'sleep': sleep(Number(args[0])); break;
+      case 'rest': sleep(4); break;
       case 'wait': tick(1); if(s.active) note('Прошёл один час.'); break;
       default: homeCommand(cmd,args);
     }
@@ -1132,14 +1343,15 @@ function action(a) {
     else if (['search','select','event'].includes(cmd) && focusItem!==null) dest='pack-panel';
     else if (['go','event','drop'].includes(cmd)) dest='cache-panel';
     if (dest) $(dest)?.scrollIntoView({block:'start'});
-  } else if (cmd==='extract') window.scrollTo(0,0);
+  } else if(cmd==='wound')$('part-detail')?.scrollIntoView({block:'start'});
+  else if (cmd==='extract') window.scrollTo(0,0);
   try { tg?.HapticFeedback?.impactOccurred('light'); } catch {}
 }
-function shelter(){if(s.raid)return '<div class="panel"><h1>Убежище</h1><p>Вы на вылазке. Отдых и запасы доступны после возвращения.</p><button class="action" data-page="trips">К вылазке</button></div>';return `<div class="panel"><div class="eyebrow">03 / shelter</div><h1>Убежище</h1><p class="muted">Во время отдыха за каждый час проходит 2 ч восстановления травм и заболеваний. Отдых снижает стресс и усталость, температура постепенно возвращается к норме.</p><div class="stats">${stat('Сытость',s.food)}${stat('Вода',s.water)}${stat('Энергия',s.energy)}</div><button class="action" data-action="rest"${disabled(!s.active)}>Отдыхать · 4 часа</button><button class="action secondary" data-action="wait"${disabled(!s.active)}>Ждать · 1 час</button></div>${shelterWork()}<div class="panel"><h2>Сохранение</h2><p class="muted">Прогресс сохраняется в этом браузере или клиенте Telegram.</p><button class="action danger" data-action="ask">Новая игра</button></div>`}
+function shelter(){if(s.raid)return '<div class="panel"><h1>Убежище</h1><p>Вы на вылазке. Отдых и запасы доступны после возвращения.</p><button class="action" data-page="trips">К вылазке</button></div>';return `<div class="panel"><div class="eyebrow">03 / shelter</div><h1>Убежище</h1><p class="muted">Во время отдыха за каждый час проходит 2 ч восстановления травм и заболеваний. Отдых снижает стресс и усталость, температура постепенно возвращается к норме.</p><div class="stats">${stat('Сытость',s.food)}${stat('Вода',s.water)}${stat('Энергия',s.energy)}</div><button class="action secondary" data-action="wait"${disabled(!s.active)}>Ждать · 1 час</button></div>${sleepPanel()}${medicalBay()}${shelterWork()}<div class="panel"><h2>Сохранение</h2><p class="muted">Прогресс сохраняется в этом браузере или клиенте Telegram.</p><button class="action danger" data-action="ask">Новая игра</button></div>`}
 
 function journal(){return `<div class="panel"><div class="eyebrow">05 / journal</div><h1>Журнал</h1>${s.log.slice().reverse().map(e=>`<div class="journal"><div class="eyebrow">${esc(e.time)}</div><p>${esc(e.text)}</p></div>`).join('')}</div>`}
 const pages={health:['♡','Здоровье',health],inventory:['▣','Схрон',inventory],shelter:['⌂','Убежище',shelter],trips:['↗','Вылазка',trips],journal:['▤','Журнал',journal]};
-function render(){ $('clock').textContent=clock();$('notice').hidden=!notice;$('notice').textContent=notice;$('screen').innerHTML=(!s.active?'<div class="panel"><h2 class="warning">Игра окончена</h2><button class="action danger" data-action="ask">Начать заново</button></div>':'')+pages[page][2]();$('nav').innerHTML=Object.entries(pages).map(([k,[i,n]])=>`<button data-page="${k}" class="${page===k?'on':''}" ${page===k?'aria-current="page"':''}><span>${i}</span>${n}</button>`).join('');$('saveinfo').textContent=storageOK?'ЛОКАЛЬНОЕ СОХРАНЕНИЕ · VITALS v0.0.5':'Сохранение недоступно · прогресс может потеряться';}
+function render(){ $('clock').textContent=clock();$('notice').hidden=!notice;$('notice').textContent=notice;$('screen').innerHTML=(!s.active?'<div class="panel"><h2 class="warning">Игра окончена</h2><button class="action danger" data-action="ask">Начать заново</button></div>':'')+pages[page][2]();$('nav').innerHTML=Object.entries(pages).map(([k,[i,n]])=>`<button data-page="${k}" class="${page===k?'on':''}" ${page===k?'aria-current="page"':''}><span>${i}</span>${n}</button>`).join('');$('saveinfo').textContent=storageOK?'ЛОКАЛЬНОЕ СОХРАНЕНИЕ · VITALS v0.0.6':'Сохранение недоступно · прогресс может потеряться';}
 function choose(p){if(!KEYS.includes(p))return;selected=p;if(p==='back')view='back';if(p==='chest'||p==='abdomen')view='front';render()}
 // Mouse drag and drop shares the same placement rules as the touch and keyboard controls.
 let draggedItem = null;
@@ -1190,5 +1402,9 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('storage',e=>{if(e.key===SAVE && syncSave()) render()});
 document.addEventListener('click',e=>{const el=e.target.closest('[data-page],[data-part],[data-action],[data-view]');if(!el||el.disabled)return;if(el.dataset.page){page=el.dataset.page;notice='';render();window.scrollTo(0,0)}else if(el.dataset.part){choose(el.dataset.part);$('part-detail').scrollIntoView({block:'nearest'})}else if(el.dataset.view){view=el.dataset.view;if(view==='back'&&['chest','abdomen'].includes(selected))selected='back';if(view==='front'&&selected==='back')selected='chest';render()}else action(el.dataset.action)});
-document.addEventListener('change',e=>{if(e.target.id==='partselect')choose(e.target.value)});document.addEventListener('keydown',e=>{if(e.target.matches('path[data-part]')&&['Enter',' '].includes(e.key)){e.preventDefault();choose(e.target.dataset.part)}});save();render();
+document.addEventListener('change',e=>{
+  if(e.target.id==='partselect')choose(e.target.value);
+  if(e.target.id==='map-picker')action('map-site:'+e.target.value);
+  if(e.target.id==='sleep-length'){sleepLength=Number(e.target.value);render();$('sleep-length')?.focus({preventScroll:true});}
+});document.addEventListener('keydown',e=>{if(e.target.matches('path[data-part]')&&['Enter',' '].includes(e.key)){e.preventDefault();choose(e.target.dataset.part)}});save();render();
 </script></body></html>
